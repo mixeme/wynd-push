@@ -38,7 +38,7 @@
                 android:paddingBottom="2dp"
                 android:text="@string/share_content_title"
                 android:textAlignment="viewStart"
-                android:textAppearance="@style/TextAppearance.AppCompat.Large"
+                android:textAppearance="@style/TextAppearance.Wynd.Large"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" android:layout_marginStart="1dp"/>
         <com.google.android.material.imageview.ShapeableImageView
@@ -79,7 +79,7 @@
                     android:layout_height="wrap_content"
                     android:id="@+id/share_content_file_info"
                     android:textColor="?android:attr/textColorPrimary"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                    android:textAppearance="@style/TextAppearance.Wynd.Small"
                     app:layout_constraintStart_toEndOf="@+id/share_content_file_icon"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="@+id/share_content_file_icon"
@@ -93,7 +93,7 @@
                 android:paddingBottom="3dp"
                 android:text="@string/share_topic_title"
                 android:textAlignment="viewStart"
-                android:textAppearance="@style/TextAppearance.AppCompat.Large"
+                android:textAppearance="@style/TextAppearance.Wynd.Large"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/share_content_file_box" android:layout_marginTop="20dp" android:layout_marginStart="1dp"/>
         <com.google.android.material.textfield.TextInputEditText
@@ -129,7 +129,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:id="@+id/share_base_url_text"
-                    android:hint="@string/app_base_url"
+                    android:hint="@string/base_url_hint"
                     android:maxLines="1"
                     android:layout_marginTop="-5dp"
                     android:layout_marginBottom="0dp"
@@ -138,7 +138,7 @@
                     android:paddingEnd="0dp"
                     android:paddingTop="5dp"
                     android:paddingBottom="5dp"
-                    android:layout_marginStart="4dp" android:textAppearance="@style/TextAppearance.AppCompat.Medium"/>
+                    android:layout_marginStart="4dp" android:textAppearance="@style/TextAppearance.Wynd.Medium"/>
         </com.google.android.material.textfield.TextInputLayout>
         <TextView
                 android:id="@+id/share_last_title"
@@ -148,7 +148,7 @@
                 android:paddingBottom="8dp"
                 android:text="@string/share_suggested_topics"
                 android:textAlignment="viewStart"
-                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                android:textAppearance="@style/TextAppearance.Wynd.Medium"
                 app:layout_constraintTop_toBottomOf="@id/share_base_url_layout" app:layout_constraintStart_toStartOf="parent" android:layout_marginTop="13dp"/>
         <androidx.recyclerview.widget.RecyclerView
                 android:layout_width="match_parent"

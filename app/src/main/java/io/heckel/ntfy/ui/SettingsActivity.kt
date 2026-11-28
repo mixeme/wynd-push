@@ -505,7 +505,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             }
 
             // Default Base URL
-            val appBaseUrl = getString(R.string.app_base_url)
+            val appBaseUrl = context?.let { appBaseUrlOrNull(it) }
             val defaultBaseUrlPrefId = context?.getString(R.string.settings_general_default_base_url_key) ?: return
             val defaultBaseUrl: Preference? = findPreference(defaultBaseUrlPrefId)
             defaultBaseUrl?.preferenceDataStore = object : PreferenceDataStore() { } // Dummy store to protect from accidentally overwriting
@@ -519,10 +519,10 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             }
             defaultBaseUrl?.summaryProvider = Preference.SummaryProvider<Preference> { _ ->
                 val currentUrl = repository.getDefaultBaseUrl()
-                if (currentUrl.isNullOrEmpty()) {
-                    getString(R.string.settings_general_default_base_url_default_summary, appBaseUrl)
-                } else {
-                    currentUrl
+                when {
+                    !currentUrl.isNullOrEmpty() -> currentUrl
+                    appBaseUrl != null -> getString(R.string.settings_general_default_base_url_default_summary, appBaseUrl)
+                    else -> getString(R.string.settings_general_default_base_url_not_set)
                 }
             }
 
@@ -767,16 +767,16 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         }
 
         fun refreshDefaultServerSummary() {
-            val appBaseUrl = getString(R.string.app_base_url)
+            val appBaseUrl = context?.let { appBaseUrlOrNull(it) }
             val defaultBaseUrlPrefId = context?.getString(R.string.settings_general_default_base_url_key) ?: return
             val defaultBaseUrl: Preference? = findPreference(defaultBaseUrlPrefId)
             // Re-set the summary provider to trigger a refresh
             defaultBaseUrl?.summaryProvider = Preference.SummaryProvider<Preference> { _ ->
                 val currentUrl = repository.getDefaultBaseUrl()
-                if (currentUrl.isNullOrEmpty()) {
-                    getString(R.string.settings_general_default_base_url_default_summary, appBaseUrl)
-                } else {
-                    currentUrl
+                when {
+                    !currentUrl.isNullOrEmpty() -> currentUrl
+                    appBaseUrl != null -> getString(R.string.settings_general_default_base_url_default_summary, appBaseUrl)
+                    else -> getString(R.string.settings_general_default_base_url_not_set)
                 }
             }
         }

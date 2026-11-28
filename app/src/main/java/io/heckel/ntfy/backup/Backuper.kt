@@ -13,6 +13,7 @@ import io.heckel.ntfy.firebase.FirebaseMessenger
 import io.heckel.ntfy.msg.NotificationService
 import io.heckel.ntfy.util.CertUtil
 import io.heckel.ntfy.util.Log
+import io.heckel.ntfy.util.appBaseUrlOrNull
 import io.heckel.ntfy.util.topicUrl
 import java.io.InputStreamReader
 
@@ -102,7 +103,7 @@ class Backuper(val context: Context) {
         if (subscriptions == null) {
             return
         }
-        val appBaseUrl = context.getString(R.string.app_base_url)
+        val appBaseUrl = appBaseUrlOrNull(context)
         subscriptions.forEach { s ->
             try {
                 // Add to database

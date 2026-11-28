@@ -69,7 +69,10 @@ class BroadcastService(private val ctx: Context) {
 
         private fun send(ctx: Context, intent: Intent) {
             val api = ApiService(ctx)
-            val baseUrl = getStringExtra(intent, "base_url") ?: ctx.getString(R.string.app_base_url)
+            val baseUrl = getStringExtra(intent, "base_url") ?: appBaseUrlOrNull(ctx) ?: run {
+                Log.w(TAG, "No base URL for broadcast")
+                return
+            }
             val topic = getStringExtra(intent, "topic") ?: return
             val message = getStringExtra(intent, "message") ?: return
             val title = getStringExtra(intent, "title") ?: ""

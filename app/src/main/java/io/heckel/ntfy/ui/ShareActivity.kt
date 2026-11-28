@@ -32,7 +32,7 @@ class ShareActivity : AppCompatActivity() {
     private var fileUri: Uri? = null
 
     // Context-dependent things
-    private lateinit var appBaseUrl: String
+    private var appBaseUrl: String? = null
     private var defaultBaseUrl: String? = null
 
     // UI elements
@@ -83,7 +83,7 @@ class ShareActivity : AppCompatActivity() {
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
 
         // Context-dependent things
-        appBaseUrl = getString(R.string.app_base_url)
+        appBaseUrl = appBaseUrlOrNull(this)
         defaultBaseUrl = repository.getDefaultBaseUrl()
 
         // UI elements
@@ -99,7 +99,7 @@ class ShareActivity : AppCompatActivity() {
         baseUrlLayout.makeEndIconSmaller(resources) // Hack!
         baseUrlText = findViewById(R.id.share_base_url_text)
         baseUrlText.background = root.background
-        baseUrlText.hint = defaultBaseUrl ?: appBaseUrl
+        baseUrlText.hint = defaultBaseUrl ?: appBaseUrl ?: getString(R.string.base_url_hint)
         useAnotherServerCheckbox = findViewById(R.id.share_use_another_server_checkbox)
         suggestedTopicsList = findViewById(R.id.share_suggested_topics)
         progress = findViewById(R.id.share_progress)
@@ -180,7 +180,7 @@ class ShareActivity : AppCompatActivity() {
                         false
                     }
                 } else {
-                    baseUrls.count() == 1
+                    baseUrls.count() == 1 || (defaultBaseUrl == null && appBaseUrl == null)
                 }
                 baseUrlLayout.visibility = if (useAnotherServerCheckbox.isChecked) View.VISIBLE else View.GONE
             }
@@ -351,7 +351,7 @@ class ShareActivity : AppCompatActivity() {
         val enabled = if (useAnotherServerCheckbox.isChecked) {
             contentText.text.isNotEmpty() && validTopic(topicText.text.toString()) && validUrl(baseUrlText.text.toString())
         } else {
-            contentText.text.isNotEmpty() && topicText.text.isNotEmpty()
+            contentText.text.isNotEmpty() && topicText.text.isNotEmpty() && validUrl(getBaseUrl())
         }
         sendItem.isEnabled = enabled
         sendItem.icon?.alpha = if (enabled) 255 else 130
@@ -361,7 +361,7 @@ class ShareActivity : AppCompatActivity() {
         return if (useAnotherServerCheckbox.isChecked) {
             baseUrlText.text.toString()
         } else {
-            defaultBaseUrl ?: appBaseUrl
+            defaultBaseUrl ?: appBaseUrl ?: ""
         }
     }
 

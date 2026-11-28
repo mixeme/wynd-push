@@ -42,6 +42,7 @@ import io.heckel.ntfy.msg.NotificationService
 import io.heckel.ntfy.msg.Poller
 import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.util.Log
+import io.heckel.ntfy.util.appBaseUrlOrNull
 import io.heckel.ntfy.util.copyToClipboard
 import io.heckel.ntfy.util.dangerButton
 import io.heckel.ntfy.util.decodeMessage
@@ -143,7 +144,7 @@ class DetailActivity : AppCompatActivity(), NotificationFragment.NotificationSet
 
         // Dependencies that depend on Context
         notifier = NotificationService(this)
-        appBaseUrl = getString(R.string.app_base_url)
+        appBaseUrl = appBaseUrlOrNull(this)
 
         val toolbarLayout = findViewById<View>(R.id.app_bar_drawer)
         val dynamicColors = repository.getDynamicColorsEnabled()

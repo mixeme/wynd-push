@@ -1,4 +1,30 @@
-# ntfy Android App
+# Wynd Push
+
+Wynd Push — общий UnifiedPush-доставщик экосистемы Wynd. Форк
+[ntfy-android](https://github.com/binwiederhier/ntfy-android) с закреплённого
+тега `v1.25.2`; история upstream сохранена, лицензия Apache-2.0 (см.
+[LICENSE](LICENSE) и [NOTICE](NOTICE)).
+
+Отличия от upstream:
+
+- приложение «Wynd Push», установочный пакет `mixeme.wynd.push`;
+- визуальная тема Wynd: бумага и чернила, Golos Text, светлая и тёмная темы;
+- нет запечённого адреса ntfy.sh: адрес push-сервера передаёт Wynd, либо
+  пользователь добавляет сервер вручную;
+- сборки `standard` (GitHub, без Firebase) и `play` (Google Play); F-Droid —
+  позже вместе с основным Wynd;
+- контракт с Wynd (список адресов, подтверждение смены) — отдельный шаг.
+
+Правила форка:
+
+- бизнес-код upstream не переписывать; изменения темы и бренда держать
+  в ресурсах и перечислять здесь;
+- новые строки интерфейса добавлять с переводом на русский;
+- при обновлении upstream сверять расхождения по списку выше и не терять
+  NOTICE.
+
+## Upstream ntfy-android
+
 This is the Android app for [ntfy](https://github.com/binwiederhier/ntfy) ([ntfy.sh](https://ntfy.sh)). You can find the app in [F-Droid](https://f-droid.org/packages/io.heckel.ntfy/) or the [Play Store](https://play.google.com/store/apps/details?id=io.heckel.ntfy), 
 or as .apk files on the [GitHub releases page](https://github.com/binwiederhier/ntfy-android/releases).
 

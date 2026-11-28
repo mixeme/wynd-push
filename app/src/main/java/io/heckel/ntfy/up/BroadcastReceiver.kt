@@ -75,7 +75,12 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
                 }
 
                 // Add subscription
-                val baseUrl = repository.getDefaultBaseUrl() ?: context.getString(R.string.app_base_url)
+                val baseUrl = repository.getDefaultBaseUrl() ?: appBaseUrlOrNull(context)
+                if (baseUrl == null) {
+                    Log.w(TAG, "No default server for UnifiedPush registration")
+                    distributor.sendRegistrationFailed(appId, connectorToken, FailedReason.INTERNAL_ERROR)
+                    return@launch
+                }
                 val topic = UP_PREFIX + randomString(TOPIC_RANDOM_ID_LENGTH)
                 val endpoint = topicUrlUp(baseUrl, topic)
                 val subscription = Subscription(

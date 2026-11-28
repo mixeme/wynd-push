@@ -62,6 +62,7 @@ import io.heckel.ntfy.service.SubscriberService
 import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.util.Log
 import io.heckel.ntfy.util.SUBSCRIPTION_ICONS
+import io.heckel.ntfy.util.appBaseUrlOrNull
 import io.heckel.ntfy.util.dangerButton
 import io.heckel.ntfy.util.displayName
 import io.heckel.ntfy.util.formatDateShort
@@ -147,7 +148,7 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
         // Dependencies that depend on Context
         workManager = WorkManager.getInstance(this)
         dispatcher = NotificationDispatcher(this, repository)
-        appBaseUrl = getString(R.string.app_base_url)
+        appBaseUrl = appBaseUrlOrNull(this)
 
         // Action bar
         val toolbarLayout = findViewById<AppBarLayout>(R.id.app_bar_drawer)
@@ -199,7 +200,7 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
             onSubscriptionClick,
             onSubscriptionLongClick,
             ResourcesCompat.getDrawable(resources, R.drawable.ic_circle, theme)!!.apply {
-                setTint(Colors.primary(this@MainActivity))
+                setTint(ContextCompat.getColor(this@MainActivity, R.color.unread))
             },
             Colors.onPrimary(this)
         )

@@ -34,7 +34,7 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
     private lateinit var repository: Repository
     private lateinit var api: ApiService
     private lateinit var subscribeListener: SubscribeListener
-    private lateinit var appBaseUrl: String
+    private var appBaseUrl: String? = null
     private var defaultBaseUrl: String? = null
 
     private lateinit var toolbar: MaterialToolbar
@@ -80,7 +80,7 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
         // Dependencies (Fragments need a default constructor)
         repository = Repository.getInstance(requireActivity())
         api = ApiService(requireContext())
-        appBaseUrl = getString(R.string.app_base_url)
+        appBaseUrl = appBaseUrlOrNull(requireContext())
         defaultBaseUrl = repository.getDefaultBaseUrl()
 
         // Build root view
@@ -114,7 +114,7 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
         subscribeBaseUrlLayout.makeEndIconSmaller(resources) // Hack!
         subscribeBaseUrlText = view.findViewById(R.id.add_dialog_subscribe_base_url_text)
         subscribeBaseUrlText.background = view.background
-        subscribeBaseUrlText.hint = defaultBaseUrl ?: appBaseUrl
+        subscribeBaseUrlText.hint = defaultBaseUrl ?: appBaseUrl ?: getString(R.string.base_url_hint)
         subscribeInstantDeliveryBox = view.findViewById(R.id.add_dialog_subscribe_instant_delivery_box)
         subscribeInstantDeliveryCheckbox = view.findViewById(R.id.add_dialog_subscribe_instant_delivery_checkbox)
         subscribeInstantDeliveryDescription = view.findViewById(R.id.add_dialog_subscribe_instant_delivery_description)
@@ -135,7 +135,9 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
         loginErrorTextImage = view.findViewById(R.id.add_dialog_login_error_text_image)
 
         // Set foreground description text
-        subscribeForegroundDescription.text = getString(R.string.add_dialog_foreground_description, shortUrl(appBaseUrl))
+        if (appBaseUrl != null) {
+            subscribeForegroundDescription.text = getString(R.string.add_dialog_foreground_description, shortUrl(appBaseUrl!!))
+        }
 
         // Show/hide based on flavor (faster shortcut for validateInputSubscribeView, which can only run onShow)
         if (!BuildConfig.FIREBASE_AVAILABLE) {
@@ -149,7 +151,7 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
                 .map { it.key }
                 .filterNot { it == appBaseUrl }
             val baseUrls = if (defaultBaseUrl != null) {
-                (baseUrlsRaw.filterNot { it == defaultBaseUrl } + appBaseUrl).sorted()
+                (baseUrlsRaw.filterNot { it == defaultBaseUrl } + listOfNotNull(appBaseUrl)).sorted()
             } else {
                 baseUrlsRaw.sorted()
             }
@@ -170,6 +172,9 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
         }
         subscribeUseAnotherServerCheckbox.setOnCheckedChangeListener { _, _ ->
             validateInputSubscribeView()
+        }
+        if (defaultBaseUrl == null && appBaseUrl == null) {
+            subscribeUseAnotherServerCheckbox.isChecked = true
         }
 
         // Username/password validation on type
@@ -404,7 +409,7 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
                     } else if (subscribeUseAnotherServerCheckbox.isChecked) {
                         actionMenuItem.isEnabled = validTopic(topic) && validUrl(baseUrl)
                     } else {
-                        actionMenuItem.isEnabled = validTopic(topic)
+                        actionMenuItem.isEnabled = validTopic(topic) && validUrl(baseUrl)
                     }
                 }
             }
@@ -439,7 +444,7 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
         return if (subscribeUseAnotherServerCheckbox.isChecked) {
             subscribeBaseUrlText.text.toString()
         } else {
-            return defaultBaseUrl ?: appBaseUrl
+            defaultBaseUrl ?: appBaseUrl ?: ""
         }
     }
 

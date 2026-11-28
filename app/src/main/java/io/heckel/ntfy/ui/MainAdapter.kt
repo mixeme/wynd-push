@@ -16,6 +16,7 @@ import io.heckel.ntfy.R
 import io.heckel.ntfy.db.ConnectionState
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.db.Subscription
+import io.heckel.ntfy.util.appBaseUrlOrNull
 import io.heckel.ntfy.util.displayName
 import io.heckel.ntfy.util.readBitmapFromUriOrNull
 import java.text.DateFormat
@@ -80,7 +81,7 @@ class MainAdapter(
         private val notificationDisabledForeverImageView: View = itemView.findViewById(R.id.main_item_notification_disabled_forever_image)
         private val instantImageView: View = itemView.findViewById(R.id.main_item_instant_image)
         private val newItemsView: TextView = itemView.findViewById(R.id.main_item_new)
-        private val appBaseUrl = context.getString(R.string.app_base_url)
+        private val appBaseUrl = appBaseUrlOrNull(context)
 
         fun bind(subscription: Subscription) {
             this.subscription = subscription

@@ -75,6 +75,11 @@ fun displayName(appBaseUrl: String?, subscription: Subscription) : String {
     return subscriptionTopicShortUrl(subscription)
 }
 
+/** The baked-in server address, or null for Wynd Push (no default server). */
+fun appBaseUrlOrNull(context: Context): String? {
+    return context.getString(R.string.app_base_url).ifBlank { null }
+}
+
 fun shortUrl(url: String) = url
     .replace("http://", "")
     .replace("https://", "")

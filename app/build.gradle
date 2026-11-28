@@ -13,12 +13,12 @@ android {
     compileSdkVersion 36
 
     defaultConfig {
-        applicationId "io.heckel.ntfy"
+        applicationId "mixeme.wynd.push"
         minSdkVersion 26
         targetSdkVersion 36
 
-        versionCode 63
-        versionName "1.25.2"
+        versionCode 1
+        versionName "0.1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
@@ -57,7 +57,7 @@ android {
             buildConfigField 'boolean', 'RATE_APP_AVAILABLE', 'true'
             buildConfigField 'boolean', 'PAYMENT_LINKS_AVAILABLE', 'false' // Google Play Payments Policy, see #1463
         }
-        fdroid {
+        standard {
             buildConfigField 'boolean', 'FIREBASE_AVAILABLE', 'false'
             buildConfigField 'boolean', 'RATE_APP_AVAILABLE', 'false'
             buildConfigField 'boolean', 'PAYMENT_LINKS_AVAILABLE', 'true'
@@ -79,7 +79,7 @@ android {
     }
 }
 
-// Disables GoogleServices tasks for F-Droid variant
+// Disables GoogleServices tasks for the standard (non-Firebase) variant
 android.applicationVariants.all { variant ->
     def shouldProcessGoogleServices = variant.flavorName == "play"
     def googleTask = tasks.named("process${variant.name.capitalize()}GoogleServices").get()

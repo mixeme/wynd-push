@@ -27,7 +27,7 @@ class NotificationService(val context: Context) {
     private val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private val repository = Repository.getInstance(context)
     private val markwon = MarkwonFactory.createForNotification(context)
-    private val appBaseUrl = context.getString(R.string.app_base_url)
+    private val appBaseUrl = appBaseUrlOrNull(context)
 
     fun display(subscription: Subscription, notification: Notification) {
         Log.d(TAG, "Displaying notification $notification")

@@ -54,6 +54,7 @@
     <string name="settings_appearance_header">Внешний вид</string>
     <string name="settings_general_default_base_url_title">Сервер по умолчанию</string>
     <string name="settings_general_default_base_url_default_summary">%1$s (по умолчанию)</string>
+    <string name="settings_general_default_base_url_not_set">Не выбран</string>
     <string name="channel_subscriber_notification_noinstant_text">Подписан на темы</string>
     <string name="channel_subscriber_notification_noinstant_text_three">Подписан на три темы</string>
     <string name="add_dialog_button_login">Войти</string>

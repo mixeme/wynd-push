@@ -4,8 +4,11 @@
          The translatable="false" attribute is just an additional safety. -->
 
     <!-- Main app constants -->
-    <string name="app_name" translatable="false">ntfy</string>
-    <string name="app_base_url" translatable="false">https://ntfy.sh</string> <!-- If changed, you must also change google-services.json! -->
+    <string name="app_name" translatable="false">Wynd Push</string>
+    <!-- Wynd Push has no baked-in server: the address comes from Wynd or is
+         entered by the user. Empty means "no default server". -->
+    <string name="app_base_url" translatable="false"></string>
+    <string name="base_url_hint" translatable="false">https://</string>
 
     <!-- Main activity -->
     <string name="main_menu_report_bug_url" translatable="false">https://github.com/binwiederhier/ntfy/issues</string>
