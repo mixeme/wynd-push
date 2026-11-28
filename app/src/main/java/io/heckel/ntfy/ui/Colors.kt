@@ -46,33 +46,18 @@ class Colors {
         }
 
         fun statusBarNormal(context: Context, dynamicColors: Boolean, darkMode: Boolean): Int {
-            val default = context.resources.getColor(R.color.action_bar, null)
-            return if (dynamicColors) {
-                // Use colorSurface for both light and dark mode when dynamic colors are enabled
-                MaterialColors.getColor(context, R.attr.colorSurface, default)
-            } else {
-                default
-            }
+            // Wynd header and status bar are paper, in both light and dark mode.
+            return context.resources.getColor(R.color.action_bar, null)
         }
 
         fun shouldUseLightStatusBar(dynamicColors: Boolean, darkMode: Boolean): Boolean {
-            // Use light status bar (dark icons) when dynamic colors are enabled in light mode
-            return dynamicColors && !darkMode
+            // Paper needs dark status bar icons in light mode.
+            return !darkMode
         }
 
         fun toolbarTextColor(context: Context, dynamicColors: Boolean, darkMode: Boolean): Int {
-            return if (dynamicColors) {
-                // Use colorOnSurface (dark on light, light on dark) when dynamic colors are enabled
-                MaterialColors.getColor(context, R.attr.colorOnSurface, Color.BLACK)
-            } else {
-                if (darkMode) {
-                    // In dark mode, toolbar is gray (surfaceContainer), so use light text
-                    MaterialColors.getColor(context, R.attr.colorOnSurface, Color.WHITE)
-                } else {
-                    // In light mode, toolbar is teal (primary), so use white text
-                    MaterialColors.getColor(context, R.attr.colorOnPrimary, Color.WHITE)
-                }
-            }
+            // Ink on paper, never white on a colored bar.
+            return MaterialColors.getColor(context, R.attr.colorOnSurface, Color.BLACK)
         }
 
         fun dangerText(context: Context): Int {

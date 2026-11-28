@@ -48,7 +48,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/main_banner_battery_text"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                        android:textAppearance="@style/TextAppearance.Wynd.Small"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
                         android:layout_marginEnd="15dp" android:layout_marginTop="15dp"
@@ -123,7 +123,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:text="@string/main_banner_websocket_text"
-                        android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                        android:textAppearance="@style/TextAppearance.Wynd.Small"
                         app:layout_constraintEnd_toEndOf="parent"
                         app:layout_constraintTop_toTopOf="parent"
                         android:layout_marginEnd="15dp" android:layout_marginTop="15dp"
@@ -191,7 +191,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:text="@string/main_banner_websocket_reconnect_text"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                    android:textAppearance="@style/TextAppearance.Wynd.Small"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent"
                     android:layout_marginEnd="15dp" android:layout_marginTop="15dp"
@@ -249,7 +249,7 @@
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                android:textAppearance="@style/TextAppearance.Wynd.Small"
                 android:drawableStart="@drawable/ic_wifi_off_gray_24dp"
                 android:drawablePadding="4dp" />
         </FrameLayout>
@@ -291,7 +291,7 @@
                     android:text="@string/main_no_subscriptions_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                    android:textAppearance="@style/TextAppearance.Wynd.Medium"
                     android:padding="10dp" android:gravity="center_horizontal"
                     android:paddingStart="50dp" android:paddingEnd="50dp"/>
             <TextView
