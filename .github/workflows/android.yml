@@ -15,5 +15,5 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v3
-      - name: Test, lint and build the standard variant
-        run: ./gradlew --no-daemon testStandardDebugUnitTest lintStandardDebug assembleStandardDebug
+      - name: Test, lint and build
+        run: ./gradlew --no-daemon testStandardDebugUnitTest lintStandardDebug assembleStandardDebug assembleStandardRelease
