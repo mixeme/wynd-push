@@ -1,10 +1,14 @@
 package io.heckel.ntfy.ui
 
+import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import android.widget.Toast
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.heckel.ntfy.R
 import io.heckel.ntfy.db.Repository
@@ -53,6 +57,7 @@ class ServerListFragment : BasePreferenceFragment() {
         val add = Preference(screen.context)
         add.title = getString(R.string.server_list_add_title)
         add.summary = getString(R.string.server_list_add_summary)
+        add.icon = themedIcon(R.drawable.ic_wynd_plus, R.attr.colorPrimary)
         add.onPreferenceClickListener = Preference.OnPreferenceClickListener {
             DefaultServerFragment
                 .newInstance("")
@@ -70,6 +75,11 @@ class ServerListFragment : BasePreferenceFragment() {
         } else {
             getString(R.string.server_list_inactive)
         }
+        preference.icon = if (active) {
+            themedIcon(R.drawable.ic_wynd_check, R.attr.colorPrimary)
+        } else {
+            themedIcon(R.drawable.ic_wynd_server, R.attr.colorOnSurfaceVariant)
+        }
         preference.onPreferenceClickListener = Preference.OnPreferenceClickListener {
             if (active) {
                 toast(R.string.server_list_already_active)
@@ -79,6 +89,13 @@ class ServerListFragment : BasePreferenceFragment() {
             true
         }
         return preference
+    }
+
+    /** Wynd line icon (24 px, stroke 1.6) tinted with a theme color attribute. */
+    private fun themedIcon(resId: Int, colorAttr: Int): Drawable? {
+        val drawable = AppCompatResources.getDrawable(requireContext(), resId)?.mutate() ?: return null
+        drawable.setTint(MaterialColors.getColor(requireContext(), colorAttr, Color.BLACK))
+        return drawable
     }
 
     /** Called by the settings activity after the "add server" dialog returns. */
