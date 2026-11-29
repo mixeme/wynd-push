@@ -509,6 +509,7 @@
     <string name="server_list_delete_title">Удалить сервер?</string>
     <string name="server_list_delete_message">Адрес %1$s будет удалён из списка. Уведомления продолжат идти через активный сервер.</string>
     <string name="server_list_deleted">Сервер удалён</string>
+    <string name="server_list_delete_active">Активный сервер удалить нельзя. Сначала переключите доставку.</string>
     <string name="server_list_added">Сервер добавлен</string>
     <string name="server_list_invalid">Неверный адрес сервера</string>
     <string name="default_server_dialog_title">Добавить сервер</string>

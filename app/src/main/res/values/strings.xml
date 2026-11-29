@@ -587,6 +587,7 @@
     <string name="server_list_delete_title">Delete server?</string>
     <string name="server_list_delete_message">%1$s will be removed from the list. Notifications keep coming through the active server.</string>
     <string name="server_list_deleted">Server deleted</string>
+    <string name="server_list_delete_active">The active server cannot be deleted. Switch delivery first.</string>
     <string name="server_list_added">Server added</string>
     <string name="server_list_invalid">Invalid server address</string>
     <string name="default_server_dialog_title">Add server</string>

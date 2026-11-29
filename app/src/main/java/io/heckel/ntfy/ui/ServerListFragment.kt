@@ -3,11 +3,15 @@ package io.heckel.ntfy.ui
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.view.GestureDetector
+import android.view.MotionEvent
+import android.view.View
 import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.lifecycle.lifecycleScope
 import androidx.preference.Preference
 import androidx.preference.PreferenceScreen
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.heckel.ntfy.R
@@ -35,6 +39,49 @@ class ServerListFragment : BasePreferenceFragment() {
         knownServers = KnownServers.from(requireContext())
         switcher = ServerSwitcher.from(requireContext(), repository)
         reload()
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setupLongPress()
+    }
+
+    /**
+     * Deletion is rare, so it lives on a long press; the visible tap is the
+     * switch question with two buttons. Without this a third button would
+     * make the dialog stack its buttons and take half the screen.
+     */
+    private fun setupLongPress() {
+        val recycler = listView ?: return
+        var longPressed = false
+        val detector = GestureDetector(requireContext(), object : GestureDetector.SimpleOnGestureListener() {
+            override fun onLongPress(e: MotionEvent) {
+                longPressed = true
+                val child = recycler.findChildViewUnder(e.x, e.y) ?: return
+                val position = recycler.getChildAdapterPosition(child)
+                if (position == RecyclerView.NO_POSITION) return
+                // The screen is a flat list: adapter position == preference index.
+                if (position < 0 || position >= preferenceScreen.preferenceCount) return
+                val preference = preferenceScreen.getPreference(position) ?: return
+                val address = preference.title?.toString() ?: return
+                if (!knownServers.list().contains(address)) return
+                if (address == knownServers.active()) {
+                    toast(R.string.server_list_delete_active)
+                } else {
+                    askToDelete(address)
+                }
+            }
+        })
+        recycler.addOnItemTouchListener(object : RecyclerView.SimpleOnItemTouchListener() {
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                    longPressed = false
+                }
+                detector.onTouchEvent(e)
+                // Swallow the tap that follows a long press: no switch question.
+                return longPressed
+            }
+        })
     }
 
     fun reload() {
@@ -110,7 +157,6 @@ class ServerListFragment : BasePreferenceFragment() {
             .setTitle(R.string.server_list_switch_title)
             .setMessage(getString(R.string.server_list_switch_message, address))
             .setPositiveButton(R.string.server_list_switch_confirm) { _, _ -> switchTo(address) }
-            .setNeutralButton(R.string.server_list_delete) { _, _ -> askToDelete(address) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
