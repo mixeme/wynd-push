@@ -15,7 +15,6 @@ import io.heckel.ntfy.util.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.*
 
@@ -59,7 +58,7 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
             // We're doing all of this inside a critical section, because of possible races.
             // See https://github.com/binwiederhier/ntfy/issues/230 for details.
 
-            mutex.withLock {
+            UpSync.mutex.withLock {
                 val existingSubscription = repository.getSubscriptionByConnectorToken(connectorToken)
                 if (existingSubscription != null) {
                     if (existingSubscription.upAppId == appId) {
@@ -81,7 +80,7 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
                     distributor.sendRegistrationFailed(appId, connectorToken, FailedReason.INTERNAL_ERROR)
                     return@launch
                 }
-                val topic = UP_PREFIX + randomString(TOPIC_RANDOM_ID_LENGTH)
+                val topic = UpTopic.new()
                 val endpoint = topicUrlUp(baseUrl, topic)
                 val subscription = Subscription(
                     id = randomSubscriptionId(),
@@ -208,7 +207,7 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
             // We're doing all of this inside a critical section, because of possible races.
             // See https://github.com/binwiederhier/ntfy/issues/230 for details.
 
-            mutex.withLock {
+            UpSync.mutex.withLock {
                 val existingSubscription = repository.getSubscriptionByConnectorToken(connectorToken)
                 if (existingSubscription == null) {
                     Log.d(TAG, "Subscription with connectorToken $connectorToken does not exist. Ignoring.")
@@ -228,9 +227,5 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
 
     companion object {
         private const val TAG = "NtfyUpBroadcastRecv"
-        private const val UP_PREFIX = "up"
-        private const val TOPIC_RANDOM_ID_LENGTH = 12
-
-        val mutex = Mutex() // https://github.com/binwiederhier/ntfy/issues/230
     }
 }
