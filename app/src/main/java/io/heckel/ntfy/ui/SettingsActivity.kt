@@ -33,6 +33,7 @@ import io.heckel.ntfy.backup.Backuper
 import io.heckel.ntfy.db.CustomHeader
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.db.User
+import io.heckel.ntfy.servers.KnownServers
 import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.up.Distributor
 import io.heckel.ntfy.util.*
@@ -153,6 +154,7 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         super.onResume()
         if (this::settingsFragment.isInitialized) {
             settingsFragment.updateExactAlarmsPref()
+            settingsFragment.refreshDefaultServerSummary()
         }
     }
 
@@ -504,26 +506,13 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
                 }
             }
 
-            // Default Base URL
-            val appBaseUrl = context?.let { appBaseUrlOrNull(it) }
+            // Servers: known push servers and the active one
+            val knownServers = KnownServers.from(requireContext())
             val defaultBaseUrlPrefId = context?.getString(R.string.settings_general_default_base_url_key) ?: return
             val defaultBaseUrl: Preference? = findPreference(defaultBaseUrlPrefId)
             defaultBaseUrl?.preferenceDataStore = object : PreferenceDataStore() { } // Dummy store to protect from accidentally overwriting
-            defaultBaseUrl?.onPreferenceClickListener = OnPreferenceClickListener {
-                activity?.let { activity ->
-                    DefaultServerFragment
-                        .newInstance(repository.getDefaultBaseUrl())
-                        .show(activity.supportFragmentManager, DefaultServerFragment.TAG)
-                }
-                true
-            }
             defaultBaseUrl?.summaryProvider = Preference.SummaryProvider<Preference> { _ ->
-                val currentUrl = repository.getDefaultBaseUrl()
-                when {
-                    !currentUrl.isNullOrEmpty() -> currentUrl
-                    appBaseUrl != null -> getString(R.string.settings_general_default_base_url_default_summary, appBaseUrl)
-                    else -> getString(R.string.settings_general_default_base_url_not_set)
-                }
+                knownServers.active() ?: getString(R.string.settings_general_default_base_url_not_set)
             }
 
             // Broadcast enabled
@@ -767,17 +756,12 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
         }
 
         fun refreshDefaultServerSummary() {
-            val appBaseUrl = context?.let { appBaseUrlOrNull(it) }
+            val knownServers = KnownServers.from(requireContext())
             val defaultBaseUrlPrefId = context?.getString(R.string.settings_general_default_base_url_key) ?: return
             val defaultBaseUrl: Preference? = findPreference(defaultBaseUrlPrefId)
             // Re-set the summary provider to trigger a refresh
             defaultBaseUrl?.summaryProvider = Preference.SummaryProvider<Preference> { _ ->
-                val currentUrl = repository.getDefaultBaseUrl()
-                when {
-                    !currentUrl.isNullOrEmpty() -> currentUrl
-                    appBaseUrl != null -> getString(R.string.settings_general_default_base_url_default_summary, appBaseUrl)
-                    else -> getString(R.string.settings_general_default_base_url_not_set)
-                }
+                knownServers.active() ?: getString(R.string.settings_general_default_base_url_not_set)
             }
         }
 
@@ -1147,6 +1131,13 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
     }
 
     override fun onDefaultServerUpdated(dialog: DialogFragment, url: String) {
+        val serverList = supportFragmentManager.findFragmentById(R.id.settings_layout) as? ServerListFragment
+        if (serverList != null) {
+            if (url.isNotEmpty()) {
+                serverList.addAddress(url)
+            }
+            return
+        }
         repository.setDefaultBaseUrl(url)
         if (this::settingsFragment.isInitialized) {
             settingsFragment.refreshDefaultServerSummary()

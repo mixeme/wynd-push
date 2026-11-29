@@ -491,4 +491,42 @@
     <string name="default_server_dialog_url_error_invalid">Укажите верный URL, например https://ntfy.example.com</string>
     <string name="detail_menu_search">Поиск уведомлений</string>
     <string name="connection_alert_snoozed_toast">Предупреждение об отсутствии соединения отложено на %1$dч</string>
+
+    <!-- Известные серверы (шаг 6) -->
+    <string name="settings_general_servers_title">Серверы</string>
+    <string name="server_list_active">Активный</string>
+    <string name="server_list_inactive">Нажмите, чтобы переключить доставку</string>
+    <string name="server_list_already_active">Этот сервер уже используется</string>
+    <string name="server_list_add_title">Добавить сервер</string>
+    <string name="server_list_add_summary">Введите адрес вручную</string>
+    <string name="server_list_empty">Известных серверов пока нет</string>
+    <string name="server_list_switch_title">Сделать этот сервер основным?</string>
+    <string name="server_list_switch_message">Доставка переключится на %1$s.\n\nВсе подписки UnifiedPush будут перерегистрированы: приложения получат новые адреса. Подписки ntfy, добавленные вручную, сохранят свой сервер.</string>
+    <string name="server_list_switch_confirm">Переключить</string>
+    <string name="server_list_switch_done">Сервер изменён</string>
+    <string name="server_list_switch_partial">Не все подписки удалось перерегистрировать. Повторите переключение.</string>
+    <string name="server_list_delete">Удалить</string>
+    <string name="server_list_delete_title">Удалить сервер?</string>
+    <string name="server_list_delete_message">Адрес %1$s будет удалён из списка. Уведомления продолжат идти через активный сервер.</string>
+    <string name="server_list_deleted">Сервер удалён</string>
+    <string name="server_list_added">Сервер добавлен</string>
+    <string name="server_list_invalid">Неверный адрес сервера</string>
+    <string name="default_server_dialog_title">Добавить сервер</string>
+
+    <!-- Экран подтверждения для Wynd -->
+    <string name="server_confirm_title">Подключение сервера</string>
+    <string name="server_confirm_ensure_heading">Wynd просит добавить сервер</string>
+    <string name="server_confirm_activate_heading">Wynd просит использовать сервер</string>
+    <string name="server_confirm_ensure_text">Адрес будет добавлен в список известных серверов. Доставка уведомлений не изменится.</string>
+    <string name="server_confirm_activate_text">Уведомления Wynd будут приходить через этот сервер.</string>
+    <string name="server_confirm_switch_warning">Все подписки UnifiedPush будут перерегистрированы: приложения получат новые адреса. Подписки ntfy, добавленные вручную, сохранят свой сервер.</string>
+    <string name="server_confirm_ensure_button">Добавить</string>
+    <string name="server_confirm_activate_button">Использовать</string>
+    <string name="server_confirm_cancel">Отмена</string>
+    <string name="server_confirm_close">Закрыть</string>
+    <string name="server_confirm_added">Сервер добавлен</string>
+    <string name="server_confirm_changed">Сервер изменён</string>
+    <string name="server_confirm_partial">Не все подписки удалось перерегистрировать. Повторите переключение.</string>
+    <string name="server_confirm_already_active">Этот сервер уже используется.</string>
+    <string name="server_confirm_invalid">Неверный адрес сервера</string>
 </resources>

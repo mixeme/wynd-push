@@ -79,6 +79,19 @@
                     android:value=".ui.MainActivity"/>
         </activity>
 
+        <!-- Wynd confirmation screen: another app may open it, the user decides. -->
+        <activity
+                android:name=".servers.ServerConfirmActivity"
+                android:exported="true"
+                android:excludeFromRecents="true"
+                android:label="@string/server_confirm_title">
+            <intent-filter>
+                <action android:name="mixeme.wynd.push.action.ENSURE_SERVER"/>
+                <action android:name="mixeme.wynd.push.action.ACTIVATE_SERVER"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+
         <!-- Detail settings activity -->
         <activity
                 android:name=".ui.DetailSettingsActivity"

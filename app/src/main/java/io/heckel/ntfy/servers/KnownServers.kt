@@ -47,6 +47,20 @@ class KnownServers(private val store: Store) {
     }
 
     /**
+     * Removes [address] from the list. The active address cannot be removed:
+     * another server must be activated first. Returns true when the list
+     * changed.
+     */
+    fun remove(address: String): Boolean {
+        val normalized = ServerAddress.normalize(address) ?: return false
+        if (normalized == active()) return false
+        val current = list()
+        if (normalized !in current) return false
+        store.putString(KEY_SERVERS, current.filter { it != normalized }.joinToString("\n"))
+        return true
+    }
+
+    /**
      * Makes [address] active. Returns the previously active address, or null
      * if the address is invalid. The caller asks the user before switching and
      * re-registers UnifiedPush subscriptions afterwards.

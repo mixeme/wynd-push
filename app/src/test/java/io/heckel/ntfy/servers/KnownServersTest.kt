@@ -2,7 +2,9 @@ package io.heckel.ntfy.servers
 
 import io.heckel.ntfy.db.Repository
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class KnownServersTest {
@@ -59,5 +61,21 @@ class KnownServersTest {
 
         assertEquals("https://legacy.example.net", servers.active())
         assertEquals(listOf("https://legacy.example.net"), servers.list())
+    }
+
+    @Test
+    fun removeDropsInactiveAddressOnly() {
+        val store = MemoryStore()
+        val servers = KnownServers(store)
+        servers.ensure("https://one.example.net")
+        servers.ensure("https://two.example.net")
+        servers.activate("https://one.example.net")
+
+        assertTrue(servers.remove("two.example.net"))
+        assertEquals(listOf("https://one.example.net"), servers.list())
+
+        assertFalse(servers.remove("https://one.example.net"))
+        assertEquals("https://one.example.net", servers.active())
+        assertFalse(servers.remove("https://unknown.example.net"))
     }
 }
