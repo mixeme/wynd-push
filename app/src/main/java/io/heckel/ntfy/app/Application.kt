@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.ConnectivityManager
 import android.net.Network
 import io.heckel.ntfy.db.Repository
+import io.heckel.ntfy.servers.KnownServers
 import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -25,6 +26,11 @@ class Application : Application() {
     override fun onCreate() {
         super.onCreate()
         registerNetworkCallback()
+        ioScope.launch {
+            // Migrate servers that existed before the known-address list.
+            val known = KnownServers.from(this@Application)
+            repository.getSubscriptions().forEach { known.ensure(it.baseUrl) }
+        }
     }
 
     private fun registerNetworkCallback() {

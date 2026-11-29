@@ -34,6 +34,13 @@
             android:localeConfig="@xml/locales_config"
             android:usesCleartextTraffic="true">
 
+        <!-- Read-only list of known push servers for Wynd (step 6 contract). -->
+        <provider
+                android:name=".servers.ServerListProvider"
+                android:authorities="${applicationId}.servers"
+                android:exported="true"
+                android:grantUriPermissions="false" />
+
         <!-- Main activity -->
         <activity
                 android:name=".ui.MainActivity"

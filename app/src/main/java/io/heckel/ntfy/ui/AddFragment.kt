@@ -19,6 +19,7 @@ import io.heckel.ntfy.R
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.db.User
 import io.heckel.ntfy.msg.ApiService
+import io.heckel.ntfy.servers.KnownServers
 import io.heckel.ntfy.util.CertUtil
 import io.heckel.ntfy.util.*
 import kotlinx.coroutines.Dispatchers
@@ -435,6 +436,7 @@ class AddFragment : DialogFragment(), TrustedCertificateFragment.TrustedCertific
             val baseUrl = getBaseUrl()
             val topic = subscribeTopicText.text.toString()
             val instant = !BuildConfig.FIREBASE_AVAILABLE || baseUrl != appBaseUrl || subscribeInstantDeliveryCheckbox.isChecked
+            KnownServers.from(activity).ensure(baseUrl)
             subscribeListener.onSubscribe(topic, baseUrl, instant)
             dialog?.dismiss()
         }
