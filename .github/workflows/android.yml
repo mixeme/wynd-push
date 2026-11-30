@@ -1,19 +1,117 @@
 name: Android
 
+# Проверки main/PR и ручной запуск собирают unsigned APK. Только тег
+# push-vX.Y.Z создаёт черновик выпуска: подпись постоянным ключом и
+# публикацию делает владелец в «Подписи» (план 76, шаг 8). Ключ в CI и
+# репозиторий не попадает.
 on:
   push:
     branches: [main]
+    tags: ['push-v*']
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/push-v') }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
+        with:
+          cmdline-tools-version: '13114758'
+          packages: 'platforms;android-36 build-tools;35.0.0'
+      - name: Check tag version
+        if: startsWith(github.ref, 'refs/tags/push-v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^versionName=//p' version.properties | tr -d '\r')
+          test "$GITHUB_REF_NAME" = "push-v$version"
       - name: Test, lint and build
-        run: ./gradlew --no-daemon testStandardDebugUnitTest lintStandardDebug assembleStandardDebug assembleStandardRelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon --console=plain \
+            testStandardDebugUnitTest lintStandardDebug \
+            assembleStandardDebug assembleStandardRelease
+      - name: Unsigned APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/standard/release/app-standard-release-unsigned.apk dist/wynd-push-unsigned.apk
+          sha256sum dist/wynd-push-unsigned.apk | cut -d' ' -f1 > dist/wynd-push-unsigned.apk.sha256
+      - name: Unsigned APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: wynd-push-unsigned
+          path: |
+            dist/wynd-push-unsigned.apk
+            dist/wynd-push-unsigned.apk.sha256
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 14
+      - name: Test and lint reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: wynd-push-reports
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+          overwrite: true
+          retention-days: 7
+
+  draft:
+    if: startsWith(github.ref, 'refs/tags/push-v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: wynd-push-unsigned
+          path: dist
+      - name: Verify downloaded APK checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=$(tr -d '\r\n' < dist/wynd-push-unsigned.apk.sha256)
+          actual=$(sha256sum dist/wynd-push-unsigned.apk | cut -d' ' -f1)
+          test "$expected" = "$actual"
+      - uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: dist/wynd-push-unsigned.apk
+      - name: Draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to replace owner-signed assets.' >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            dist/wynd-push-unsigned.apk dist/wynd-push-unsigned.apk.sha256 \
+            --draft --verify-tag --title "Wynd Push ${GITHUB_REF_NAME#push-v}" \
+            --notes 'Unsigned build. Local APK signing and owner publication are required.'

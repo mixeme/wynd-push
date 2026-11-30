@@ -13,6 +13,10 @@ Wynd Push — общий UnifiedPush-доставщик экосистемы Wyn
   пользователь добавляет сервер вручную;
 - сборки `standard` (GitHub, без Firebase) и `play` (Google Play); F-Droid —
   позже вместе с основным Wynd;
+- версия и код сборки — из `version.properties` (Gradle читает файл, схема
+  кода как у основного Wynd: `X*1 000 000 + Y*1 000 + Z`); тег
+  `push-vX.Y.Z` собирает в CI черновик выпуска с удостоверением сборки,
+  подписывает и публикует его владелец в «Подписи»;
 - контракт с Wynd: read-only ContentProvider `${applicationId}.servers` со
   списком известных адресов и активным; переключение сервера
   (`ServerSwitcher`) перерегистрирует все UnifiedPush-подписки; экран

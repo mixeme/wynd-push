@@ -8,6 +8,23 @@ apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
 apply plugin: 'com.google.gms.google-services'
 
+// Версия и код берутся из version.properties, а не из этого файла: по ним
+// «Подпись» сверяет APK с тегом push-vX.Y.Z, а CI — имя тега. Схема кода та
+// же, что у основного Android (план 76, шаг 8): X*1 000 000 + Y*1 000 + Z.
+// Это расхождение с upstream — при мерже не возвращать числа в defaultConfig.
+def versionProperties = new Properties()
+rootProject.file('version.properties').withInputStream { versionProperties.load(it) }
+def appVersion = versionProperties.getProperty('versionName')
+if (appVersion == null || !(appVersion ==~ /(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)/)) throw new GradleException('version.properties: versionName missing or invalid')
+def versionParts = appVersion.split(/\./).collect { new BigInteger(it) }
+def appVersionCode = versionParts[0] * 1000000 + versionParts[1] * 1000 + versionParts[2]
+if (versionParts[1] > 999 || versionParts[2] > 999 || appVersionCode <= 0 || appVersionCode > 2100000000) throw new GradleException('version.properties: Android version overflow')
+// Сторож не даёт номеру разойтись с формулой: тот же код строкой читает
+// «Подпись» и сверяет с APK перед публикацией.
+def storedVersionCode = versionProperties.getProperty('versionCode')
+if (storedVersionCode == null || !(storedVersionCode ==~ /[1-9][0-9]*/)) throw new GradleException('version.properties: versionCode missing or invalid')
+if (new BigInteger(storedVersionCode) != appVersionCode) throw new GradleException("version.properties: versionCode $storedVersionCode does not match ${appVersionCode} from versionName (X.Y.Z -> X*1000000+Y*1000+Z)")
+
 android {
     namespace "io.heckel.ntfy"
     compileSdkVersion 36
@@ -17,8 +34,8 @@ android {
         minSdkVersion 26
         targetSdkVersion 36
 
-        versionCode 1000
-        versionName "0.1.0"
+        versionCode appVersionCode.intValue()
+        versionName appVersion
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
