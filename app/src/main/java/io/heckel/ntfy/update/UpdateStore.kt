@@ -1,0 +1,51 @@
+package io.heckel.ntfy.update
+
+import android.content.Context
+
+/**
+ * The newest release found by [UpdateChecker], kept between launches so the
+ * main screen can show the banner without a network request on every resume.
+ */
+class UpdateStore(context: Context) {
+    private val prefs = context.getSharedPreferences("Update", Context.MODE_PRIVATE)
+
+    fun available(): ReleaseInfo? {
+        val version = prefs.getString(KEY_VERSION, null) ?: return null
+        val code = prefs.getLong(KEY_CODE, 0)
+        val apkUrl = prefs.getString(KEY_APK_URL, null) ?: return null
+        val pageUrl = prefs.getString(KEY_PAGE_URL, null) ?: return null
+        return ReleaseInfo(
+            version = version,
+            versionCode = code,
+            apkUrl = apkUrl,
+            pageUrl = pageUrl,
+            sha256 = prefs.getString(KEY_SHA256, null),
+            notes = prefs.getString(KEY_NOTES, null)
+        )
+    }
+
+    fun save(release: ReleaseInfo) {
+        prefs.edit()
+            .putString(KEY_VERSION, release.version)
+            .putLong(KEY_CODE, release.versionCode)
+            .putString(KEY_APK_URL, release.apkUrl)
+            .putString(KEY_PAGE_URL, release.pageUrl)
+            .putString(KEY_SHA256, release.sha256)
+            .putString(KEY_NOTES, release.notes)
+            .apply()
+    }
+
+    fun clear() {
+        prefs.edit().remove(KEY_VERSION).remove(KEY_CODE).remove(KEY_APK_URL)
+            .remove(KEY_PAGE_URL).remove(KEY_SHA256).remove(KEY_NOTES).apply()
+    }
+
+    private companion object {
+        const val KEY_VERSION = "version"
+        const val KEY_CODE = "versionCode"
+        const val KEY_APK_URL = "apkUrl"
+        const val KEY_PAGE_URL = "pageUrl"
+        const val KEY_SHA256 = "sha256"
+        const val KEY_NOTES = "notes"
+    }
+}

@@ -530,4 +530,19 @@
     <string name="server_confirm_partial">Не все подписки удалось перерегистрировать. Повторите переключение.</string>
     <string name="server_confirm_already_active">Этот сервер уже используется.</string>
     <string name="server_confirm_invalid">Неверный адрес сервера</string>
+
+    <!-- Самообновление (сборка GitHub, шаг 5) -->
+    <string name="main_banner_update_text">Вышла версия %1$s</string>
+    <string name="main_banner_update_button_later">Позже</string>
+    <string name="main_banner_update_button_now">Обновить</string>
+    <string name="update_title">Обновление Wynd Push</string>
+    <string name="update_heading">Версия %1$s</string>
+    <string name="update_text">Скачаем обновление, проверим подпись и откроем установку.</string>
+    <string name="update_download">Скачать и установить</string>
+    <string name="update_allow">Разрешить установку из Wynd Push</string>
+    <string name="update_permission_hint">Разрешите установку приложений из Wynd Push в настройках телефона.</string>
+    <string name="update_downloading">Скачиваем… %1$d%%</string>
+    <string name="update_verifying">Проверяем подпись…</string>
+    <string name="update_installing">Открываем установку…</string>
+    <string name="update_error">Не удалось скачать обновление. Попробуйте ещё раз.</string>
 </resources>

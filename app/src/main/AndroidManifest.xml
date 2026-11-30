@@ -98,6 +98,12 @@
                 android:parentActivityName=".ui.DetailActivity">
         </activity>
 
+        <!-- Self-update screen for the GitHub build -->
+        <activity
+                android:name=".ui.UpdateActivity"
+                android:parentActivityName=".ui.MainActivity">
+        </activity>
+
         <!-- Share file activity, incoming files/shares -->
         <activity android:name=".ui.ShareActivity" android:exported="true">
             <intent-filter>

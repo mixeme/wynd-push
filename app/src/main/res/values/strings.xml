@@ -608,4 +608,19 @@
     <string name="server_confirm_partial">Not all subscriptions were re-registered. Repeat the switch.</string>
     <string name="server_confirm_already_active">This server is already in use.</string>
     <string name="server_confirm_invalid">Invalid server address</string>
+
+    <!-- Self-update (GitHub build, step 5) -->
+    <string name="main_banner_update_text">Version %1$s is available</string>
+    <string name="main_banner_update_button_later">Later</string>
+    <string name="main_banner_update_button_now">Update</string>
+    <string name="update_title">Wynd Push update</string>
+    <string name="update_heading">Version %1$s</string>
+    <string name="update_text">The update will be downloaded, its signature checked, and the system installer opened.</string>
+    <string name="update_download">Download and install</string>
+    <string name="update_allow">Allow installs from Wynd Push</string>
+    <string name="update_permission_hint">Allow installing apps from Wynd Push in the phone settings.</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_verifying">Checking the signature…</string>
+    <string name="update_installing">Opening the installer…</string>
+    <string name="update_error">Could not download the update. Try again.</string>
 </resources>

@@ -3,9 +3,12 @@ package io.heckel.ntfy.app
 import android.app.Application
 import android.net.ConnectivityManager
 import android.net.Network
+import io.heckel.ntfy.BuildConfig
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.servers.KnownServers
 import io.heckel.ntfy.service.SubscriberServiceManager
+import io.heckel.ntfy.update.UpdateChecker
+import io.heckel.ntfy.update.UpdateStore
 import io.heckel.ntfy.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +33,16 @@ class Application : Application() {
             // Migrate servers that existed before the known-address list.
             val known = KnownServers.from(this@Application)
             repository.getSubscriptions().forEach { known.ensure(it.baseUrl) }
+        }
+        // The GitHub build updates itself; the Play build updates through the store.
+        if (BuildConfig.FLAVOR == "standard") {
+            ioScope.launch {
+                try {
+                    UpdateChecker.check()?.let { UpdateStore(this@Application).save(it) }
+                } catch (error: Exception) {
+                    Log.d(TAG, "Update check skipped: ${error.message}")
+                }
+            }
         }
     }
 

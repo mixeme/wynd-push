@@ -60,6 +60,7 @@ import io.heckel.ntfy.msg.NotificationDispatcher
 import io.heckel.ntfy.msg.Poller
 import io.heckel.ntfy.service.SubscriberService
 import io.heckel.ntfy.service.SubscriberServiceManager
+import io.heckel.ntfy.update.UpdateStore
 import io.heckel.ntfy.util.Log
 import io.heckel.ntfy.util.SUBSCRIPTION_ICONS
 import io.heckel.ntfy.util.appBaseUrlOrNull
@@ -351,6 +352,15 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
             }
         }
 
+        // Update banner (GitHub build only; visibility is toggled in onResume)
+        val updateBanner = findViewById<View>(R.id.main_banner_update)
+        val updateLater = findViewById<Button>(R.id.main_banner_update_later)
+        val updateNow = findViewById<Button>(R.id.main_banner_update_now)
+        updateLater.setOnClickListener { updateBanner.visibility = View.GONE }
+        updateNow.setOnClickListener {
+            startActivity(Intent(this, UpdateActivity::class.java))
+        }
+
         // Network state banner
         showHideNoNetworkBanner()
         val connectivityManager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -403,7 +413,20 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
         showHideNotificationMenuItems()
         showHideConnectionErrorMenuItem(repository.getConnectionDetails())
         showHideNoNetworkBanner()
+        showHideUpdateBanner()
         redrawList()
+    }
+
+    private fun showHideUpdateBanner() {
+        val banner = findViewById<View>(R.id.main_banner_update)
+        val release = if (BuildConfig.FLAVOR == "standard") UpdateStore(this).available() else null
+        if (release == null) {
+            banner.visibility = View.GONE
+            return
+        }
+        findViewById<TextView>(R.id.main_banner_update_text).text =
+            getString(R.string.main_banner_update_text, release.version)
+        banner.visibility = View.VISIBLE
     }
 
     private fun showHideBatteryBanner(subscriptions: List<Subscription>) {

@@ -26,6 +26,70 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
+                android:id="@+id/main_banner_update"
+                android:visibility="gone">
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:id="@+id/main_banner_update_constraint" android:elevation="5dp">
+
+                <ImageView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp" app:srcCompat="@drawable/ic_announcement_orange_24dp"
+                        android:id="@+id/main_banner_update_image"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="@+id/main_banner_update_text"
+                        app:layout_constraintEnd_toStartOf="@id/main_banner_update_text"
+                        app:layout_constraintBottom_toBottomOf="@+id/main_banner_update_text"
+                        android:layout_marginStart="15dp"/>
+
+                <TextView
+                        android:id="@+id/main_banner_update_text"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Wynd.Small"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        android:layout_marginEnd="15dp" android:layout_marginTop="15dp"
+                        app:layout_constraintStart_toEndOf="@+id/main_banner_update_image"
+                        android:layout_marginStart="10dp" />
+
+                <androidx.constraintlayout.helper.widget.Flow
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:constraint_referenced_ids="main_banner_update_later,main_banner_update_now"
+                        app:layout_constraintTop_toBottomOf="@id/main_banner_update_text"
+                        app:flow_horizontalAlign="end" app:flow_wrapMode="chain"
+                        app:flow_horizontalStyle="packed" android:layout_marginEnd="15dp"
+                        android:id="@+id/main_banner_update_flow"
+                        app:layout_constraintStart_toStartOf="parent" android:layout_marginStart="15dp"
+                        app:flow_horizontalBias="1" app:flow_verticalGap="0dp" app:flow_horizontalGap="0dp"/>
+
+                <com.google.android.material.button.MaterialButton
+                        android:id="@+id/main_banner_update_later"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/main_banner_update_button_later" />
+
+                <com.google.android.material.button.MaterialButton
+                        android:id="@+id/main_banner_update_now"
+                        style="@style/Widget.MaterialComponents.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/main_banner_update_button_now" />
+            </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/BannerCardStyle"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/main_banner_update"
                 android:id="@+id/main_banner_battery"
                 android:visibility="visible"
         >
