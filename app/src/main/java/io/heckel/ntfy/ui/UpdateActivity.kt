@@ -14,6 +14,7 @@ import io.heckel.ntfy.R
 import io.heckel.ntfy.update.ReleaseInfo
 import io.heckel.ntfy.update.UpdateChecker
 import io.heckel.ntfy.update.UpdateStore
+import io.heckel.ntfy.util.Log
 import io.heckel.ntfy.util.isDarkThemeOn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -121,6 +122,7 @@ class UpdateActivity : AppCompatActivity() {
                     finish()
                 }
             } catch (error: Exception) {
+                Log.w("WyndPushUpdate", "Update failed", error)
                 withContext(Dispatchers.Main) {
                     downloading = false
                     progress.visibility = View.GONE

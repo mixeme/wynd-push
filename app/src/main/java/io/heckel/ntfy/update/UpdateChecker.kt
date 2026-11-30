@@ -120,7 +120,9 @@ object UpdateChecker {
     fun certificateSha256(context: Context, apk: File? = null): String? {
         val manager = context.packageManager
         val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            PackageManager.GET_SIGNING_CERTIFICATES
+            // Archive info needs GET_SIGNATURES as a fallback on some Android 10 builds.
+            @Suppress("DEPRECATION")
+            PackageManager.GET_SIGNING_CERTIFICATES or PackageManager.GET_SIGNATURES
         } else {
             @Suppress("DEPRECATION")
             PackageManager.GET_SIGNATURES
@@ -132,6 +134,8 @@ object UpdateChecker {
         } ?: return null
         val signature = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             info.signingInfo?.apkContentsSigners?.firstOrNull()
+                // getPackageArchiveInfo may leave signingInfo empty; signatures still work.
+                ?: @Suppress("DEPRECATION") info.signatures?.firstOrNull()
         } else {
             @Suppress("DEPRECATION")
             info.signatures?.firstOrNull()
