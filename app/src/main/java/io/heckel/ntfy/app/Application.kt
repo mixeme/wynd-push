@@ -37,8 +37,13 @@ class Application : Application() {
         // The GitHub build updates itself; the Play build updates through the store.
         if (BuildConfig.FLAVOR == "standard") {
             ioScope.launch {
+                val store = UpdateStore(this@Application)
                 try {
-                    UpdateChecker.check()?.let { UpdateStore(this@Application).save(it) }
+                    // C204: найденный выпуск сохраняем, а отсутствие нового —
+                    // очищаем. Иначе после установки в store остаётся прежнее
+                    // предложение, и баннер «Вышла версия» висит вечно.
+                    val release = UpdateChecker.check()
+                    if (release != null) store.save(release) else store.clear()
                 } catch (error: Exception) {
                     Log.d(TAG, "Update check skipped: ${error.message}")
                 }

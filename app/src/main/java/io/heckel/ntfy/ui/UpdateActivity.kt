@@ -12,6 +12,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import io.heckel.ntfy.R
 import io.heckel.ntfy.update.ReleaseInfo
+import io.heckel.ntfy.update.ReleaseNotes
 import io.heckel.ntfy.update.UpdateChecker
 import io.heckel.ntfy.update.UpdateStore
 import io.heckel.ntfy.util.Log
@@ -65,7 +66,9 @@ class UpdateActivity : AppCompatActivity() {
         heading.text = getString(R.string.update_heading, release.version)
         val body = release.notes?.trim().orEmpty()
         if (body.isNotEmpty()) {
-            notes.text = body
+            // C205: тело релиза может содержать инлайн-Markdown; TextView его
+            // не разбирает, поэтому показываем очищенный текст.
+            notes.text = ReleaseNotes.plain(body)
             notes.visibility = View.VISIBLE
         }
 

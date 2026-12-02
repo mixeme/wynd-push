@@ -1,6 +1,7 @@
 package io.heckel.ntfy.update
 
 import android.content.Context
+import io.heckel.ntfy.BuildConfig
 
 /**
  * The newest release found by [UpdateChecker], kept between launches so the
@@ -12,6 +13,11 @@ class UpdateStore(context: Context) {
     fun available(): ReleaseInfo? {
         val version = prefs.getString(KEY_VERSION, null) ?: return null
         val code = prefs.getLong(KEY_CODE, 0)
+        // C204: сохранённое предложение живёт между запусками и после
+        // установки устаревает. Показываем баннер, только если сохранённая
+        // версия новее установленной; иначе телефон предлагал бы ту же
+        // версию и после обновления, и после перезапуска.
+        if (!shouldShow(code, BuildConfig.VERSION_CODE.toLong())) return null
         val apkUrl = prefs.getString(KEY_APK_URL, null) ?: return null
         val pageUrl = prefs.getString(KEY_PAGE_URL, null) ?: return null
         return ReleaseInfo(
@@ -40,12 +46,18 @@ class UpdateStore(context: Context) {
             .remove(KEY_PAGE_URL).remove(KEY_SHA256).remove(KEY_NOTES).apply()
     }
 
-    private companion object {
+    internal companion object {
         const val KEY_VERSION = "version"
         const val KEY_CODE = "versionCode"
         const val KEY_APK_URL = "apkUrl"
         const val KEY_PAGE_URL = "pageUrl"
         const val KEY_SHA256 = "sha256"
         const val KEY_NOTES = "notes"
+
+        /**
+         * Баннер обновления нужен только для версии новее установленной.
+         * Отдельная чистая функция — её проверяет UpdateStoreTest (C204).
+         */
+        fun shouldShow(storedCode: Long, currentCode: Long): Boolean = storedCode > currentCode
     }
 }
