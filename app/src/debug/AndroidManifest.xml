@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Только debug: экран предпросмотра базовых кадров редизайна.
+  Запускается вручную через adb; в release-сборку не входит.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+
+        <activity
+            android:name="io.heckel.ntfy.ui.DesignPreviewActivity"
+            android:exported="true"
+            android:theme="@style/AppTheme" />
+
+    </application>
+
+</manifest>

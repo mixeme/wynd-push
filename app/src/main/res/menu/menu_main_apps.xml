@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Меню главного экрана «Приложения».
+  После редизайна остаётся один пункт: «Настройки». Ссылки на документацию,
+  оценку и сообщение об ошибке убраны вместе с наследием ntfy.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/main_menu_settings"
+        android:title="@string/main_menu_settings_title"
+        app:showAsAction="never" />
+</menu>

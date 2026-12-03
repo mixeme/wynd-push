@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Настройки после редизайна (базовый кадр 03.12.2026).
+
+  Остаются три раздела: доставка (серверы, отключение уведомлений), внешний
+  вид (тема) и «О приложении». Приоритеты, вложения, автоудаление, канал,
+  пользователи, язык, резервные копии и «Дополнительно» убраны.
+-->
+<androidx.coordinatorlayout.widget.CoordinatorLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:attr/colorBackground"
+    android:fitsSystemWindows="true">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/design_settings_app_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/colorBackground"
+        app:elevation="0dp"
+        app:liftOnScroll="false"
+        android:fitsSystemWindows="true">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/design_settings_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            android:background="?android:attr/colorBackground"
+            android:paddingEnd="4dp"
+            app:navigationIcon="@drawable/ic_arrow_back_white_24dp"
+            app:navigationIconTint="?attr/colorOnSurface"
+            app:title="@string/settings_title"
+            app:titleTextAppearance="@style/TextAppearance.Wynd.TitleLarge"
+            app:titleTextColor="?attr/colorOnSurface" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
+
+            <TextView
+                style="@style/WyndScreenSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_delivery_header" />
+
+            <LinearLayout
+                android:id="@+id/design_settings_servers_row"
+                style="@style/WyndScreenRow">
+
+                <TextView
+                    style="@style/WyndScreenTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_general_servers_title" />
+
+                <TextView
+                    android:id="@+id/design_settings_servers_summary"
+                    style="@style/WyndScreenSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/design_settings_mute_row"
+                style="@style/WyndScreenRow">
+
+                <TextView
+                    style="@style/WyndScreenTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_notifications_muted_until_title" />
+
+                <TextView
+                    style="@style/WyndScreenSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_notifications_muted_until_show_all" />
+
+            </LinearLayout>
+
+            <View style="@style/WyndScreenDivider" />
+
+            <TextView
+                style="@style/WyndScreenSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_appearance_header" />
+
+            <LinearLayout
+                android:id="@+id/design_settings_theme_row"
+                style="@style/WyndScreenRow">
+
+                <TextView
+                    style="@style/WyndScreenTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_theme_title" />
+
+                <TextView
+                    style="@style/WyndScreenSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_theme_system" />
+
+            </LinearLayout>
+
+            <View style="@style/WyndScreenDivider" />
+
+            <TextView
+                style="@style/WyndScreenSection"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_about_app_header" />
+
+            <LinearLayout
+                android:id="@+id/design_settings_version_row"
+                style="@style/WyndScreenRow">
+
+                <TextView
+                    style="@style/WyndScreenTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_about_version_title" />
+
+                <TextView
+                    android:id="@+id/design_settings_version_summary"
+                    style="@style/WyndScreenSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/design_settings_whats_new_row"
+                style="@style/WyndScreenRow">
+
+                <TextView
+                    style="@style/WyndScreenTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_whats_new" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/design_settings_license_row"
+                style="@style/WyndScreenRow">
+
+                <TextView
+                    style="@style/WyndScreenTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/settings_license" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

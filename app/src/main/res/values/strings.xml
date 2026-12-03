@@ -623,4 +623,34 @@
     <string name="update_verifying">Checking the signature…</string>
     <string name="update_installing">Opening the installer…</string>
     <string name="update_error">Could not download the update. Try again.</string>
+
+    <!-- Redesign 03.12.2026: apps, servers, settings. -->
+    <string name="main_apps_title">Apps</string>
+    <string name="main_server_default_label">Default server</string>
+    <string name="main_server_not_set">No server selected</string>
+    <string name="main_server_choose">Choose</string>
+    <string name="main_apps_empty_title">No apps receive notifications through Wynd Push yet.</string>
+    <string name="main_apps_empty_body">Apps connect themselves when you turn on notifications in them.</string>
+    <string name="main_apps_footer">Wynd Push only delivers notifications. The apps show the notifications themselves.</string>
+    <string name="apps_item_detail">%1$s · %2$s</string>
+    <plurals name="apps_subscriptions">
+        <item quantity="one">%d subscription</item>
+        <item quantity="other">%d subscriptions</item>
+    </plurals>
+    <string name="server_row_default">default</string>
+    <string name="server_row_unused">not used</string>
+    <plurals name="server_used_apps">
+        <item quantity="one">used by %d app</item>
+        <item quantity="other">used by %d apps</item>
+    </plurals>
+    <string name="settings_delivery_header">Delivery</string>
+    <plurals name="settings_servers_summary">
+        <item quantity="one">%1$d server · default %2$s</item>
+        <item quantity="other">%1$d servers · default %2$s</item>
+    </plurals>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_about_app_header">About</string>
+    <string name="settings_whats_new">What\'s new</string>
+    <string name="settings_license">Apache-2.0 license</string>
 </resources>

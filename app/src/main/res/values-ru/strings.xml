@@ -545,4 +545,40 @@
     <string name="update_verifying">Проверяем подпись…</string>
     <string name="update_installing">Открываем установку…</string>
     <string name="update_error">Не удалось скачать обновление. Попробуйте ещё раз.</string>
+
+    <!-- Редизайн 03.12.2026: приложения, серверы, настройки. -->
+    <string name="main_apps_title">Приложения</string>
+    <string name="main_server_default_label">Сервер по умолчанию</string>
+    <string name="main_server_not_set">Сервер не выбран</string>
+    <string name="main_server_choose">Выбрать</string>
+    <string name="main_apps_empty_title">Пока ни одно приложение не получает уведомления через Wynd Push.</string>
+    <string name="main_apps_empty_body">Приложения подключаются сами, когда вы включаете в них уведомления.</string>
+    <string name="main_apps_footer">Wynd Push только доставляет уведомления. Сами уведомления показывают приложения.</string>
+    <string name="apps_item_detail">%1$s · %2$s</string>
+    <plurals name="apps_subscriptions">
+        <item quantity="one">%d подписка</item>
+        <item quantity="few">%d подписки</item>
+        <item quantity="many">%d подписок</item>
+        <item quantity="other">%d подписки</item>
+    </plurals>
+    <string name="server_row_default">по умолчанию</string>
+    <string name="server_row_unused">не используется</string>
+    <plurals name="server_used_apps">
+        <item quantity="one">используется: %d приложение</item>
+        <item quantity="few">используется: %d приложения</item>
+        <item quantity="many">используется: %d приложений</item>
+        <item quantity="other">используется: %d приложения</item>
+    </plurals>
+    <string name="settings_delivery_header">Доставка</string>
+    <plurals name="settings_servers_summary">
+        <item quantity="one">%1$d сервер · по умолчанию %2$s</item>
+        <item quantity="few">%1$d сервера · по умолчанию %2$s</item>
+        <item quantity="many">%1$d серверов · по умолчанию %2$s</item>
+        <item quantity="other">%1$d сервера · по умолчанию %2$s</item>
+    </plurals>
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_about_app_header">О приложении</string>
+    <string name="settings_whats_new">Что нового</string>
+    <string name="settings_license">Лицензия Apache-2.0</string>
 </resources>
