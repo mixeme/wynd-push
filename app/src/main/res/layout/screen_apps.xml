@@ -285,7 +285,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:gravity="center_horizontal"
+                    android:gravity="start"
                     android:text="@string/main_apps_empty_body"
                     android:textAppearance="@style/TextAppearance.Wynd.Small"
                     android:textColor="?attr/colorOnSurfaceVariant" />
