@@ -46,4 +46,5 @@
 Пустые состояния (`apps-empty-light.png`, `apps-empty-server-light.png`)
 приняты 03.12.2026 («Принимаем»). Подтверждения ENSURE/ACTIVATE
 (`confirm-ensure-light.png`, `confirm-activate-light.png`) приняты
+04.12.2026 («Принимаем»). Тёмный главный кадр (`apps-dark.png`) принят
 04.12.2026 («Принимаем»). Остальные кадры вариаций ждут решения.
