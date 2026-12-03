@@ -56,7 +56,7 @@
             <!-- Строка сервера по умолчанию. Нажатие ведёт в «Серверы». -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/design_apps_server_card"
-                style="@style/CardView"
+                style="@style/WyndCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:clickable="true"
@@ -108,7 +108,7 @@
             <!-- Баннер проблемы доставки; в базовом кадре скрыт. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/design_apps_problem"
-                style="@style/CardView"
+                style="@style/WyndCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
@@ -178,7 +178,7 @@
             <!-- Баннер обновления; в базовом кадре скрыт. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/design_apps_update"
-                style="@style/CardView"
+                style="@style/WyndCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
