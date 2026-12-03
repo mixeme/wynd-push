@@ -88,7 +88,7 @@
     <string name="main_banner_battery_button_fix_now">Cho phép</string>
     <string name="main_banner_websocket_button_dismiss">Bỏ qua</string>
     <string name="main_banner_websocket_button_enable_now">Cho phép</string>
-    <string name="main_banner_websocket_reconnect_text">Để đảm bảo WebSocket kết nối lại khi chạy nền, hãy cấp quyền Báo thức &amp; Nhắc nhở cho ntfy</string>
+    <string name="main_banner_websocket_reconnect_text">Để đảm bảo WebSocket kết nối lại khi chạy nền, hãy cấp quyền Báo thức &amp; Nhắc nhở cho Wynd Push</string>
     <string name="main_banner_websocket_reconnect_button_remind_later">Hỏi sau</string>
     <string name="main_banner_websocket_reconnect_button_dismiss">Bỏ qua</string>
     <string name="main_banner_websocket_reconnect_button_enable_now">Cho phép</string>
@@ -105,7 +105,7 @@
     <string name="detail_delete_dialog_message">Hủy đăng kí chủ đề và xóa tát cả thông báo đã nhận?</string>
     <string name="detail_delete_dialog_permanently_delete">Xóa vĩnh viễn</string>
     <string name="detail_test_title">Thử nghiệm: Bạn có thể đặt title nếu thích.</string>
-    <string name="detail_test_message">Thông báo thử nghiệm từ ntfy Android. Mức ưu tiên %1$d. Gửi thêm có thể khác.</string>
+    <string name="detail_test_message">Thông báo thử nghiệm từ Wynd Push Android. Mức ưu tiên %1$d. Gửi thêm có thể khác.</string>
     <string name="detail_test_message_error">Không thể gửi thông báo: %1$s</string>
     <string name="detail_test_message_error_unauthorized_anon">Không thể gửi thông báo: Gửi ẩn danh không được phép.</string>
     <string name="detail_test_message_error_unauthorized_user">Không thể gửi thông báo: Người dùng \"%1$s\" không có quyền.</string>
@@ -260,7 +260,7 @@
     <string name="settings_general_dark_mode_entry_dark">Chế độ tối</string>
     <string name="settings_general_dynamic_colors_title">Màu động</string>
     <string name="settings_general_dynamic_colors_summary_enabled">Màu động hệ thống</string>
-    <string name="settings_general_dynamic_colors_summary_disabled">Màu ntfy</string>
+    <string name="settings_general_dynamic_colors_summary_disabled">Màu Wynd Push</string>
     <string name="settings_backup_restore_header">Sao lưu &amp; Phục hồi</string>
     <string name="settings_backup_restore_backup_title">Sao lưu vào tệp</string>
     <string name="settings_backup_restore_backup_summary">Xuất cấu hình, thông báo và người dùng</string>
@@ -278,8 +278,8 @@
     <string name="settings_advanced_broadcast_summary_enabled">Ứng dụng có thể nhận thông báo dưới dạng broadcast</string>
     <string name="settings_advanced_broadcast_summary_disabled">Ứng dụng không thể nhận thông báo dưới dạng broadcast</string>
     <string name="settings_advanced_unifiedpush_title">Bật UnifiedPush</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">ntfy sẽ gửi thông báo thông qua UnifiedPush</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">ntfy sẽ không gửi thông báo thông qua UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push sẽ gửi thông báo thông qua UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push sẽ không gửi thông báo thông qua UnifiedPush</string>
     <string name="settings_advanced_record_logs_title">Ghi logs</string>
     <string name="settings_advanced_record_logs_summary_enabled">Ghi logs (tối đa 1.000 đầu mục) vào thiết bị…</string>
     <string name="settings_advanced_record_logs_summary_disabled">Bật ghi log để chia sẻ log để chẩn đoán sự cố sau này.</string>
@@ -303,8 +303,8 @@
     <string name="settings_advanced_connection_protocol_summary_ws">Sử dụng WebSockets để kết nối server. Đây là phương pháp được khuyến nghị, nhưng có thể cần tùy chỉnh thêm ở proxy.</string>
     <string name="settings_advanced_connection_protocol_entry_jsonhttp">JSON stream qua HTTP</string>
     <string name="settings_advanced_exact_alarms_title">Báo thức chính xác</string>
-    <string name="settings_advanced_exact_alarms_true">ntfy có thể đặt báo thức chính xác. Báo thức chính xác cần thiết để kết nối lại WebSockets khi chạy nền. Nhấn để thu hồi quyền.</string>
-    <string name="settings_advanced_exact_alarms_false">ntfy không thể đặt báo thức chính xác. Báo thức chính xác cần thiết để kết nối lại WebSockets khi chạy nền. Nhấn để cấp quyền.</string>
+    <string name="settings_advanced_exact_alarms_true">Wynd Push có thể đặt báo thức chính xác. Báo thức chính xác cần thiết để kết nối lại WebSockets khi chạy nền. Nhấn để thu hồi quyền.</string>
+    <string name="settings_advanced_exact_alarms_false">Wynd Push không thể đặt báo thức chính xác. Báo thức chính xác cần thiết để kết nối lại WebSockets khi chạy nền. Nhấn để cấp quyền.</string>
     <string name="settings_about_version_title">Phiên bản</string>
     <string name="detail_settings_notifications_instant_title">Thông báo thời gian thực</string>
     <string name="detail_settings_notifications_instant_summary_on">Thông báo được gửi ngay lập tức. Cần foreground service và tốn pin hơn.</string>
@@ -334,7 +334,7 @@
     <string name="common_service_url">URL dịch vụ</string>
     <string name="settings_advanced_connection_protocol_entry_ws">WebSockets</string>
     <string name="settings_about_header">About</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="detail_settings_about_header">About</string>
     <string name="detail_item_tags">Tags: %1$s</string>
     <string name="settings_advanced_export_logs_scrub_dialog_button_ok">OK</string>

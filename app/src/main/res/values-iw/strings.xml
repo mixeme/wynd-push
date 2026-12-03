@@ -189,7 +189,7 @@
     <string name="add_dialog_login_username_hint">שם משתמש</string>
     <string name="detail_delete_dialog_cancel">ביטול</string>
     <string name="detail_test_title">בדיקה: אפשר להגדיר כותרת אם מתחשק לך.</string>
-    <string name="detail_test_message">זאת התראת בדיקה מהיישומון של ntfy ל־Android. רמת העדיפות שלו היא %1$d. אם תישלח התראה נוספת היא עשויה להיראות אחרת.</string>
+    <string name="detail_test_message">זאת התראת בדיקה מהיישומון של Wynd Push ל־Android. רמת העדיפות שלו היא %1$d. אם תישלח התראה נוספת היא עשויה להיראות אחרת.</string>
     <string name="detail_test_message_error">לא ניתן לשלוח הודעה: %1$s</string>
     <string name="detail_test_message_error_unauthorized_anon">לא ניתן לשלוח הודעה: אסור לפרסם באופן אלמוני.</string>
     <string name="share_successful">ההודעה פורסמה</string>
@@ -266,12 +266,12 @@
     <string name="detail_item_download_info_download_failed">ההורדה נכשלה</string>
     <string name="settings_advanced_broadcast_summary_disabled">יישומונים לא יכולים לקבל התראות כשידורים</string>
     <string name="settings_advanced_unifiedpush_title">הפעלת UnifiedPush</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">ntfy ישמש כמפיץ UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push ישמש כמפיץ UnifiedPush</string>
     <string name="settings_about_version_title">גרסה</string>
     <string name="settings_advanced_connection_protocol_entry_ws">WebSockets‎</string>
     <string name="settings_advanced_connection_protocol_entry_jsonhttp">תזרים JSON על גבי HTTP</string>
     <string name="settings_about_header">על אודות</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="detail_settings_appearance_icon_remove_title">סמל מינוי (נגיעה להסרה)</string>
     <string name="detail_settings_appearance_icon_error_saving">לא ניתן לשמור סמל: %1$s</string>
     <string name="detail_settings_appearance_display_name_title">שם תצוגה</string>
@@ -318,7 +318,7 @@
     <string name="settings_advanced_clear_logs_summary">מחיקת יומנים שתועדו בעבר ולהתחיל מחדש</string>
     <string name="settings_advanced_record_logs_summary_disabled">הפעלת תיעוד כדי לאפשר לך לשתף יומנים לאחר מכן לניתוח תקלות.</string>
     <string name="settings_advanced_export_logs_summary">העתקת יומנים ללוח הגזירים או העלאתם ל־nopaste.net (בבעלות יוצר ntfy). אפשר לצנזר שמות מארחים ונושאים, התראות לא תצונזרנה אף פעם.</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">ntfy לא יתנהג כמו מפיץ UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push לא יתנהג כמו מפיץ UnifiedPush</string>
     <string name="settings_notifications_insistent_max_priority_summary_disabled">עדיפות מרבית להתראות חד־פעמיות</string>
     <string name="detail_settings_global_setting_title">להשתמש בהגדרות הכלליות</string>
     <string name="settings_advanced_record_logs_title">יומני רשומות</string>
@@ -335,13 +335,13 @@
     <string name="detail_settings_notifications_dedicated_channels_summary_off">נעשה שימוש בהגדרות ברירת המחדל (צלילים, עקיפת „לא להפריע” וכו׳)</string>
     <string name="detail_settings_notifications_dedicated_channels_summary_on">נעשה שימוש בהגדרות מותאמות אישית למינוי הזה</string>
     <string name="detail_settings_appearance_display_name_message">הגדרת שם תצוגה מותאם אישית למינוי הזה. להשאיר ריק לברירת המחדל (%1$s).</string>
-    <string name="main_banner_websocket_reconnect_text">כדי לוודא שחיבור ה־WebSocket משתחזר ברקע, יש להעניק ל־ntfy את ההרשאה התראות ותזכורות</string>
+    <string name="main_banner_websocket_reconnect_text">כדי לוודא שחיבור ה־WebSocket משתחזר ברקע, יש להעניק ל־Wynd Push את ההרשאה התראות ותזכורות</string>
     <string name="main_banner_websocket_reconnect_button_remind_later">לשאול בהמשך</string>
     <string name="main_banner_websocket_reconnect_button_dismiss">התעלמות</string>
     <string name="main_banner_websocket_reconnect_button_enable_now">להעניק כעת</string>
     <string name="settings_advanced_exact_alarms_title">התראות מדויקות</string>
-    <string name="settings_advanced_exact_alarms_true">ntfy יכול לתזמן התראות מדויקות, התראות מדויקות משמשות כדי לחבר את ה־WebSockets מחדש ברקע. לחיצה כאן תשלול את ההרשאה.</string>
-    <string name="settings_advanced_exact_alarms_false">ntfy לא יכול לתזמן התראות מדויקות. התראות מדויקות נחוצות כדי לחבר את ה־WebSockets מחדש ברקע. לחיצה תעניק את ההרשאה.</string>
+    <string name="settings_advanced_exact_alarms_true">Wynd Push יכול לתזמן התראות מדויקות, התראות מדויקות משמשות כדי לחבר את ה־WebSockets מחדש ברקע. לחיצה כאן תשלול את ההרשאה.</string>
+    <string name="settings_advanced_exact_alarms_false">Wynd Push לא יכול לתזמן התראות מדויקות. התראות מדויקות נחוצות כדי לחבר את ה־WebSockets מחדש ברקע. לחיצה תעניק את ההרשאה.</string>
     <string name="publish_dialog_title">פרסום אל %1$s</string>
     <string name="publish_dialog_title_hint">כותרת</string>
     <string name="publish_dialog_title_placeholder">למשל: מישהו בדלת</string>
@@ -386,7 +386,7 @@
     <string name="common_button_save">שמירה</string>
     <string name="common_button_add">הוספה</string>
     <string name="custom_headers_dialog_error_duplicate">כבר יש כותרת בשם הזה בשרת הזה</string>
-    <string name="custom_headers_dialog_error_reserved_name">הכותרת הזאת שמורה ומוגדרת על ידי ntfy</string>
+    <string name="custom_headers_dialog_error_reserved_name">הכותרת הזאת שמורה ומוגדרת על ידי Wynd Push</string>
     <string name="custom_headers_dialog_error_invalid_name">שם הכותרת מכיל תווים שגויים</string>
     <string name="custom_headers_dialog_value_hint">ערך כותרת (למשל: 9f3c2e4a1b2d4e)</string>
     <string name="custom_headers_dialog_name_hint">שם כותרת (למשל: CF-Access-Client-Id)</string>
@@ -399,7 +399,7 @@
     <string name="settings_general_message_bar_summary_enabled">סרגל הודעות מופיע בתחתית תצוגת הנושאים</string>
     <string name="settings_general_message_bar_title">הצגת סרגל הודעות</string>
     <string name="settings_general_dynamic_colors_summary_enabled">להשתמש בצבעי המערכת הדינמיים</string>
-    <string name="settings_general_dynamic_colors_summary_disabled">להשתמש בצבעי ערכת העיצוב של ntfy</string>
+    <string name="settings_general_dynamic_colors_summary_disabled">להשתמש בצבעי ערכת העיצוב של Wynd Push</string>
     <string name="default_server_dialog_url_error_invalid">נא למלא כתובת שירות תקפה, למשל: https://ntfy.example.com</string>
     <string name="common_button_next">הבא</string>
     <string name="common_button_reset_to_default">איפוס לברירת מחדל</string>

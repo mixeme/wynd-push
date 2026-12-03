@@ -133,7 +133,7 @@
     <string name="settings_advanced_export_logs_scrub_dialog_button_ok">சரி</string>
     <string name="settings_advanced_clear_logs_title">பதிவுகளை அழிக்கவும்</string>
     <string name="settings_advanced_connection_protocol_title">இணைப்பு நெறிமுறை</string>
-    <string name="settings_about_version_format">ntfy %1$s ( %2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s ( %2$s)</string>
     <string name="user_dialog_title_add">பயனரைச் சேர்க்கவும்</string>
     <string name="user_dialog_title_edit">பயனரைத் திருத்து</string>
     <string name="user_dialog_button_cancel">ரத்துசெய்</string>
@@ -182,7 +182,7 @@
     <string name="detail_delete_dialog_permanently_delete">நிரந்தரமாக நீக்கு</string>
     <string name="detail_delete_dialog_cancel">ரத்துசெய்</string>
     <string name="detail_test_title">சோதனை: நீங்கள் விரும்பினால் ஒரு தலைப்பை அமைக்கலாம்.</string>
-    <string name="detail_test_message">இது NTFY ஆண்ட்ராய்டு பயன்பாட்டின் சோதனை அறிவிப்பாகும். இது ஒரு நிலை %1$d முன்னுரிமையைக் கொண்டுள்ளது. நீங்கள் இன்னொன்றை அனுப்பினால், அது வித்தியாசமாகத் தோன்றலாம்.</string>
+    <string name="detail_test_message">இது Wynd Push ஆண்ட்ராய்டு பயன்பாட்டின் சோதனை அறிவிப்பாகும். இது ஒரு நிலை %1$d முன்னுரிமையைக் கொண்டுள்ளது. நீங்கள் இன்னொன்றை அனுப்பினால், அது வித்தியாசமாகத் தோன்றலாம்.</string>
     <string name="detail_test_message_error_unauthorized_anon">செய்தியை அனுப்ப முடியாது: அநாமதேய வெளியீடு அனுமதிக்கப்படவில்லை.</string>
     <string name="detail_test_message_error_unauthorized_user">செய்தியை அனுப்ப முடியாது: பயனர் \"%1$s\" அங்கீகரிக்கப்படவில்லை.</string>
     <string name="detail_test_message_error_too_large">செய்தியை அனுப்ப முடியாது: இணைப்பு மிகப் பெரியது.</string>
@@ -294,8 +294,8 @@
     <string name="settings_backup_restore_restore_successful">வெற்றிகரமாக மீட்டெடுங்கள்</string>
     <string name="settings_backup_restore_restore_failed">மீட்டமை தோல்வியுற்றது: %1$s</string>
     <string name="settings_advanced_unifiedpush_title">ஒருங்கிணைந்த புசை இயக்கவும்</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">NTFY ஒரு ஒருங்கிணைந்த புச் விநியோகச்தராக செயல்படும்</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">NTFY ஒரு ஒருங்கிணைந்த புச் விநியோகச்தராக செயல்படாது</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push ஒரு ஒருங்கிணைந்த புச் விநியோகச்தராக செயல்படும்</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push ஒரு ஒருங்கிணைந்த புச் விநியோகச்தராக செயல்படாது</string>
     <string name="settings_advanced_record_logs_title">பதிவு பதிவுகள்</string>
     <string name="settings_advanced_record_logs_summary_disabled">உள்நுழைவை இயக்கவும், எனவே சிக்கல்களைக் கண்டறிய பதிவுகளை பின்னர் பகிரலாம்.</string>
     <string name="settings_advanced_export_logs_title">பதிவுகளை நகலெடுக்கவும்/பதிவேற்றவும்</string>

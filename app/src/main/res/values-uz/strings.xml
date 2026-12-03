@@ -78,7 +78,7 @@
     <string name="detail_delete_dialog_message">Ushbu mavzuga obunani bekor qilib, barcha qabul qilingan bildirishnomalar o‘chirilsinmi?</string>
     <string name="detail_delete_dialog_cancel">Bekor qilish</string>
     <string name="detail_test_title">Test: Agar xohlasangiz, sarlavha o‘rnatishingiz mumkin.</string>
-    <string name="detail_test_message">Bu ntfy Android ilovasining sinov bildirishnomasidir. U %1$d darajadagi ustuvorlikka ega. Agar siz boshqasini yuborsangiz, u boshqacha ko‘rinishi mumkin.</string>
+    <string name="detail_test_message">Bu Wynd Push Android ilovasining sinov bildirishnomasidir. U %1$d darajadagi ustuvorlikka ega. Agar siz boshqasini yuborsangiz, u boshqacha ko‘rinishi mumkin.</string>
     <string name="detail_test_message_error_too_large">Xabar yuborib bo‘lmadi: biriktirma juda katta.</string>
     <string name="common_copied_to_clipboard">Xotiraga nusxa olindi</string>
     <string name="detail_instant_delivery_enabled">Darhol yuborish yoqilgan</string>
@@ -226,7 +226,7 @@
     <string name="settings_advanced_connection_protocol_entry_ws">WebSocketlar</string>
     <string name="settings_about_header">Haqida</string>
     <string name="settings_about_version_title">Talqin</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="detail_settings_notifications_instant_title">Darhol yuborish</string>
     <string name="detail_settings_notifications_instant_summary_on">Bildirishnomalar darhol yetkaziladi. Oldindan xizmat ko‘rsatishni talab qiladi va ko‘proq batareya sarflaydi.</string>
     <string name="detail_settings_notifications_instant_summary_off">Bildirishnomalar Firebase yordamida yetkaziladi. Yetkazib berish kechikishi mumkin, lekin batareyani kamroq sarflaydi.</string>
@@ -298,9 +298,9 @@
     <string name="settings_backup_restore_restore_successful">Qayta tiklash muvaffaqiyatli</string>
     <string name="settings_backup_restore_restore_failed">Qayta tiklash amalga oshmadi: %1$s</string>
     <string name="settings_advanced_header">Murakkab</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">ntfy UnifiedPush distribyutori sifatida ishlaydi</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push UnifiedPush distribyutori sifatida ishlaydi</string>
     <string name="settings_notifications_insistent_max_priority_summary_disabled">Maksimal ustuvor bildirishnomalar faqat bir marta ogohlantiriladi</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">ntfy UnifiedPush distribyutori sifatida ishlamaydi</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push UnifiedPush distribyutori sifatida ishlamaydi</string>
     <string name="settings_general_users_prefs_title">Foydalanuvchilar</string>
     <string name="settings_advanced_record_logs_title">Loglarni yozib olish</string>
     <string name="settings_advanced_record_logs_summary_disabled">Muammolarni aniqlash/ulashish uchun loggingni yoqish.</string>

@@ -85,7 +85,7 @@
     <string name="share_topic_title">Compartir amb</string>
     <string name="share_successful">Missatge publicat</string>
     <string name="detail_test_title">Test: Pots definir un títol.</string>
-    <string name="detail_test_message">Això es una notificació de prova de l\'aplicació per Android de ntfy. Té un nivell de prioritat %1$d. Si n\'envies una altra, pot ser diferent.</string>
+    <string name="detail_test_message">Això es una notificació de prova de l\'aplicació per Android de Wynd Push. Té un nivell de prioritat %1$d. Si n\'envies una altra, pot ser diferent.</string>
     <string name="detail_test_message_error">No es pot enviar el missatge: %1$s</string>
     <string name="detail_test_message_error_unauthorized_user">No es pot enviar el missatge: L\'usuari \"%1$s\" no està autoritzat.</string>
     <string name="common_copied_to_clipboard">Copiat al porta-retalls</string>
@@ -246,8 +246,8 @@
     <string name="settings_notifications_min_priority_low">Prioritat baixa i superiors</string>
     <string name="settings_notifications_min_priority_max">Només prioritat màxima</string>
     <string name="settings_advanced_unifiedpush_title">Activar UnifiedPush</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">ntfy actuarà com a distribuidor de UnifiedPush</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">ntfy no actuarà com a distribuidor de UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push actuarà com a distribuidor de UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push no actuarà com a distribuidor de UnifiedPush</string>
     <string name="settings_advanced_record_logs_summary_disabled">Activar registre per poder compartir-lo més endavant per resoldre problemes.</string>
     <string name="settings_advanced_clear_logs_title">Eliminar registres</string>
     <string name="settings_advanced_export_logs_entry_upload_scrubbed">Carregar i copiar enllaç (censurat)</string>
@@ -260,7 +260,7 @@
     <string name="settings_advanced_connection_protocol_summary_jsonhttp">Usa un flux JSON a través d\'HTTP per tal de connectar-te al servidor. Aquest mètode és robust, però pot consumir molta bateria.</string>
     <string name="settings_about_version_title">Versió</string>
     <string name="settings_advanced_connection_protocol_summary_ws">Usa WebSockets per connectar al servidor. Aquest és el mètode recomanat, però pot necessitar configuració addicional al teu proxy.</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="detail_settings_notifications_instant_title">Entrega instantània</string>
     <string name="detail_settings_notifications_instant_summary_on">Les notificacions s\'entreguen instantàniament. Requereix d\'un servei en primer pla i consumeix molta bateria.</string>
     <string name="detail_settings_notifications_instant_summary_off">Les notificacions s\'entreguen usant FireBase. L\'entrega es pot retardar, però consumeix menys bateria.</string>

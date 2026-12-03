@@ -201,7 +201,7 @@
     <string name="settings_advanced_connection_protocol_entry_jsonhttp">JSON-strøm over HTTP</string>
     <string name="settings_advanced_connection_protocol_entry_ws">Vev-sockets</string>
     <string name="user_dialog_description_add">Du kan legge til en bruker her. Alle emner for den gitte serveren vil bruke denne brukeren.</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="user_dialog_password_hint_edit">Passord (uendret hvis tomt)</string>
     <string name="user_dialog_button_add">Legg til bruker</string>
     <string name="user_dialog_button_cancel">Avbryt</string>
@@ -282,7 +282,7 @@
     <string name="settings_general_default_base_url_default_summary">%1$s (forvalg)</string>
     <string name="settings_backup_restore_backup_entry_settings_only">Kun innstillinger</string>
     <string name="settings_backup_restore_restore_summary">Importer oppsett, merknader og brukere</string>
-    <string name="detail_test_message">Dette er et testvarsel fra ntfy Android-appen. Den har en nivå %1$d prioritet. Hvis du sender en annen, kan den se annerledes ut.</string>
+    <string name="detail_test_message">Dette er et testvarsel fra Wynd Push Android-appen. Den har en nivå %1$d prioritet. Hvis du sender en annen, kan den se annerledes ut.</string>
     <string name="settings_backup_restore_backup_successful">Sikkerhetskopiering opprettet</string>
     <string name="settings_advanced_export_logs_summary">Kopier logger til utklippstavlen, eller last opp til nopaste.net (eid av ntfy-utvikleren). Vertsnavn og emner kan sensureres, men varsler vil aldri bli det.</string>
     <string name="settings_advanced_connection_protocol_summary_ws">Bruk WebSockets for å koble til serveren. Dette er den anbefalte metoden, men kan kreve ytterligere konfigurasjon i proxyen din.</string>
@@ -335,7 +335,7 @@
     <string name="settings_notifications_channel_prefs_summary">Ikke forstyrr (DND) overstyring, lyder osv.</string>
     <string name="settings_notifications_channel_prefs_title">Kanalinnstillinger</string>
     <string name="detail_settings_global_setting_suffix">ved hjelp av globale innstillinger</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">ntfy vil ikke fungere som UnifiedPush-distributør</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">ntfy vil fungere som UnifiedPush-distributør</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push vil ikke fungere som UnifiedPush-distributør</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push vil fungere som UnifiedPush-distributør</string>
     <string name="settings_advanced_unifiedpush_title">Aktiver UnifiedPush</string>
 </resources>

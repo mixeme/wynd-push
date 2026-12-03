@@ -74,7 +74,7 @@
     <string name="main_item_status_reconnecting">ponowne połączenie …</string>
     <string name="main_no_subscriptions_text">Wygląda na to, że nie masz jeszcze żadnych subskrypcji.</string>
     <string name="detail_no_notifications_text">Nie otrzymałeś jeszcze żadnych powiadomień dla tego tematu.</string>
-    <string name="detail_test_message">To jest testowe powiadomienie z aplikacji ntfy na Androida. Ma ono priorytet na poziomie %1$d. Jeśli wyślesz kolejne, może ono wyglądać inaczej.</string>
+    <string name="detail_test_message">To jest testowe powiadomienie z aplikacji Wynd Push na Androida. Ma ono priorytet na poziomie %1$d. Jeśli wyślesz kolejne, może ono wyglądać inaczej.</string>
     <string name="detail_item_download_info_deleted_expired">usunięto, łącze wygasło</string>
     <string name="settings_advanced_connection_protocol_summary_ws">Użyj WebSockets, aby połączyć się z serwerem. Jest to zalecana metoda, ale może wymagać dodatkowej konfiguracji w twoim proxy.</string>
     <string name="detail_settings_appearance_display_name_message">Ustaw niestandardową nazwę wyświetlaną dla tej subskrypcji. Pozostaw puste dla domyślnej (%1$s).</string>
@@ -310,7 +310,7 @@
     <string name="settings_advanced_connection_protocol_title">Protokół połączenia</string>
     <string name="settings_advanced_connection_protocol_entry_jsonhttp">Strumień JSON przez HTTP</string>
     <string name="settings_about_version_title">Wersja</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="detail_settings_notifications_instant_summary_on">Powiadomienia są dostarczane natychmiastowo. Wymaga usługi pierwszego planu i zużywa więcej baterii.</string>
     <string name="detail_settings_appearance_header">Wygląd</string>
     <string name="detail_settings_appearance_icon_set_title">Ikona subskrypcji</string>
@@ -335,8 +335,8 @@
     <string name="settings_advanced_unifiedpush_title">Załącz</string>
     <string name="settings_notifications_insistent_max_priority_summary_enabled">Powiadomienia o najwyższym priorytecie wysyłają alarm do czasu ich potwierdzenia</string>
     <string name="settings_notifications_insistent_max_priority_summary_disabled">Powiadomienia o najwyższym priorytecie wysyłają powiadomienie tylko raz</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">Ntfy będzie działać jako dystrybutor UnifiedPush</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">Ntfy nie będzie dystrybutorem UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push będzie działać jako dystrybutor UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push nie będzie dystrybutorem UnifiedPush</string>
     <string name="detail_settings_notifications_dedicated_channels_summary_off">Używa domyślnych ustawień (dźwięki, nadpisanie trybu nie przeszkadzać, itp.)</string>
     <string name="common_button_next">Następny</string>
     <string name="common_button_add">Dodaj</string>

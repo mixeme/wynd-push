@@ -4,7 +4,7 @@
     <string name="settings_advanced_record_logs_title">Înregistrează jurnale</string>
     <string name="settings_advanced_export_logs_summary">Copiază jurnal în clipboard, sau uploadează pe nopaste.net (deținut de autorul ntfy). Numele gazdelor sau topicele pot fi cenzurate, notificările nu vor fi niciodată.</string>
     <string name="settings_advanced_export_logs_error_uploading">Nu s-au putut încărca jurnalele: %1$s</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="settings_advanced_connection_protocol_entry_ws">WebSockets</string>
     <string name="detail_settings_notifications_instant_summary_on">Notificările sunt primite instantaneu. Necesită un serviciu în prim plan și consumă mai multă baterie.</string>
     <string name="detail_settings_notifications_dedicated_channels_title">Setări personalizate pentru notificări</string>
@@ -311,7 +311,7 @@
     <string name="detail_how_to_example"><![CDATA[Exemplu (folosing curl):<br/><tt>$ curl -d \"Salut\" %1$s</tt>]]></string>
     <string name="detail_delete_dialog_cancel">Anulează</string>
     <string name="detail_test_title">Test: Poți specifica un titlu dacă dorești.</string>
-    <string name="detail_test_message">Această este o notificare de test de la aplicația ntfy pentru Android. Are nivelul priorității %1$d. Dacă trimiți altă notificare, s-ar putea să arate altfel.</string>
+    <string name="detail_test_message">Această este o notificare de test de la aplicația Wynd Push pentru Android. Are nivelul priorității %1$d. Dacă trimiți altă notificare, s-ar putea să arate altfel.</string>
     <string name="detail_test_message_error">Nu se poate trimite mesajul: %1$s</string>
     <string name="detail_test_message_error_unauthorized_anon">Nu se poate trimite mesajul: Publicarea anonimă nu este permisă.</string>
     <string name="detail_test_message_error_unauthorized_user">Nu se poate trimite mesajul: Utilizatorul \"%1$s\" nu este autorizat.</string>
@@ -335,14 +335,14 @@
     <string name="detail_item_download_info_downloading_x_percent">%1$d%% descărcat</string>
     <string name="detail_menu_test">Trimite notificare de probă</string>
     <string name="settings_backup_restore_restore_summary">Importă setări, notificări și utilizatori</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">ntfy va avea rol de distribuitor UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push va avea rol de distribuitor UnifiedPush</string>
     <string name="settings_advanced_unifiedpush_title">Activează UnifiedPush</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">ntfy nu va avea rol de distribuitor UnifiedPush</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push nu va avea rol de distribuitor UnifiedPush</string>
     <string name="main_banner_websocket_reconnect_button_remind_later">Întreabă mai târziu</string>
     <string name="main_banner_websocket_reconnect_button_dismiss">Respinge</string>
     <string name="settings_advanced_exact_alarms_title">Alarme exacte</string>
-    <string name="settings_advanced_exact_alarms_true">ntfy poate programa alarme exacte. Alarmele exacte sunt necesare pentru a reconecta WebSocket-urile în fundal. Faceți clic pentru a revoca permisiunea.</string>
-    <string name="settings_advanced_exact_alarms_false">ntfy nu poate programa alarme exacte. Alarmele exacte sunt necesare pentru a reconecta WebSockets în fundal. Faceți clic pentru a acorda permisiunea.</string>
+    <string name="settings_advanced_exact_alarms_true">Wynd Push poate programa alarme exacte. Alarmele exacte sunt necesare pentru a reconecta WebSocket-urile în fundal. Faceți clic pentru a revoca permisiunea.</string>
+    <string name="settings_advanced_exact_alarms_false">Wynd Push nu poate programa alarme exacte. Alarmele exacte sunt necesare pentru a reconecta WebSockets în fundal. Faceți clic pentru a acorda permisiunea.</string>
     <string name="common_button_next">Următorul</string>
     <string name="common_button_add">Adaugă</string>
     <string name="common_button_delete">Şterge</string>

@@ -123,7 +123,7 @@
     <string name="main_banner_websocket_button_enable_now">Ota käyttöön</string>
     <string name="main_item_date_yesterday">Eilen</string>
     <string name="detail_settings_notifications_dedicated_channels_summary_on">Mukautettujen asetusten käyttäminen tälle tilaukselle</string>
-    <string name="settings_advanced_unifiedpush_summary_disabled">ntfy ei toimi UnifiedPush-jakelijana</string>
+    <string name="settings_advanced_unifiedpush_summary_disabled">Wynd Push ei toimi UnifiedPush-jakelijana</string>
     <string name="detail_settings_global_setting_suffix">Käytetään globaalia asetusta</string>
     <string name="detail_clear_dialog_permanently_delete">Poista pysyvästi</string>
     <string name="main_banner_battery_button_remind_later">Kysy myöhemmin</string>
@@ -209,7 +209,7 @@
 \n%1$s
 \n
 \nSalasanat on poistettu, ja niitä ei ole listattu tässä.</string>
-    <string name="settings_advanced_unifiedpush_summary_enabled">ntfy toimii UnifiedPush-jakelijana</string>
+    <string name="settings_advanced_unifiedpush_summary_enabled">Wynd Push toimii UnifiedPush-jakelijana</string>
     <string name="add_dialog_use_another_server">Käytä eri palvelinta</string>
     <string name="settings_notifications_priority_default">oletus</string>
     <string name="settings_notifications_auto_download_100k">Jos tiedoston koko on alle 100 kB</string>
@@ -306,14 +306,14 @@
     <string name="detail_test_message_error_too_large">Viestiä ei voi lähettää: Liite on liian suuri.</string>
     <string name="settings_notifications_priority_low">matala</string>
     <string name="channel_subscriber_notification_noinstant_text_one">Tilattu yhteen topikkiin</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="settings_notifications_auto_download_summary_always">Lataa automaattisesti liitteet</string>
     <string name="user_dialog_title_edit">Muokkaa käyttäjää</string>
     <string name="settings_backup_restore_restore_successful">Palautus onnistui</string>
     <string name="settings_notifications_auto_delete_one_week">Viikon jälkeen</string>
     <string name="settings_backup_restore_restore_failed">Palautus epäonnistui: %1$s</string>
     <string name="settings_notifications_header">Ilmoitukset</string>
-    <string name="detail_test_message">Tämä on testi-ilmoitus ntfy Android -sovelluksesta. Sillä on prioriteettitaso %1$d. Jos lähetät toisen, se voi näyttää erilaiselta.</string>
+    <string name="detail_test_message">Tämä on testi-ilmoitus Wynd Push Android -sovelluksesta. Sillä on prioriteettitaso %1$d. Jos lähetät toisen, se voi näyttää erilaiselta.</string>
     <string name="detail_settings_appearance_icon_remove_title">Kuvake (napauta poistaaksesi)</string>
     <string name="share_suggested_topics">Ehdotetut topikit</string>
     <string name="detail_settings_appearance_display_name_message">Aseta tälle topikille mukautettu näyttönimi. Jätä tyhjäksi oletuksena (%1$s).</string>

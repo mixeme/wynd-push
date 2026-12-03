@@ -57,7 +57,7 @@
     <string name="main_banner_websocket_button_remind_later">Spørg senere</string>
     <string name="main_banner_websocket_button_dismiss">Afvis</string>
     <string name="main_banner_websocket_button_enable_now">Aktiver nu</string>
-    <string name="main_banner_websocket_reconnect_text">For at kunne garantere at WebSockets genopretter forbindelsen i baggrunden, skal du give Alarm &amp; Påmindelses tilladelser til ntfy</string>
+    <string name="main_banner_websocket_reconnect_text">For at kunne garantere at WebSockets genopretter forbindelsen i baggrunden, skal du give Alarm &amp; Påmindelses tilladelser til Wynd Push</string>
     <string name="main_banner_websocket_reconnect_button_remind_later">Spørg senere</string>
     <string name="main_banner_websocket_reconnect_button_dismiss">Afvis</string>
     <string name="main_banner_websocket_reconnect_button_enable_now">Tildel nu</string>
@@ -93,5 +93,5 @@
     <string name="detail_delete_dialog_permanently_delete">Slet permanent</string>
     <string name="detail_delete_dialog_cancel">Annuller</string>
     <string name="detail_test_title">Test: Ændre titlen til det du vil.</string>
-    <string name="detail_test_message">Dette er en test notifikation fra ntfy Android app. Den har prioritets niveau %1$d. Hvis du sender en anden, kan den se anderledes ud.</string>
+    <string name="detail_test_message">Dette er en test notifikation fra Wynd Push Android app. Den har prioritets niveau %1$d. Hvis du sender en anden, kan den se anderledes ud.</string>
 </resources>

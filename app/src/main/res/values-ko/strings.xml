@@ -202,7 +202,7 @@
     <string name="share_content_title">메세지 미리보기</string>
     <string name="notification_dialog_muted_forever_toast_message">알림 음소거됨</string>
     <string name="notification_dialog_show_all">모든 알림 보기</string>
-    <string name="detail_test_message">이것은 ntfy 안드로이드 앱에서 보낸 시험용 알림입니다. 우선순위는 %1$d입니다. 다시 알림을 보낸다면 다르게 보일 수 있습니다.</string>
+    <string name="detail_test_message">이것은 Wynd Push 안드로이드 앱에서 보낸 시험용 알림입니다. 우선순위는 %1$d입니다. 다시 알림을 보낸다면 다르게 보일 수 있습니다.</string>
     <string name="detail_item_snack_undo">실행 취소</string>
     <string name="detail_item_menu_delete">파일 삭제</string>
     <string name="detail_item_menu_download">파일 다운로드</string>
@@ -298,7 +298,7 @@
     <string name="settings_advanced_connection_protocol_summary_ws">웹소켓을 사용해 서버에 연결합니다. 권장되는 방식이지만 서버 프록시에 추가 설정이 필요할 수 있습니다.</string>
     <string name="settings_advanced_clear_logs_summary">기존 로그를 모두 지우고 새로 시작</string>
     <string name="settings_about_version_title">버전</string>
-    <string name="settings_about_version_format">ntfy %1$s (%2$s)</string>
+    <string name="settings_about_version_format">Wynd Push %1$s (%2$s)</string>
     <string name="detail_settings_notifications_instant_summary_on">알림이 즉시 전달됩니다. 서비스가 항시 실행되어야 하며 배터리 소모가 많습니다.</string>
     <string name="detail_settings_notifications_instant_summary_off">알림이 Firebase를 통해 전달됩니다. 약간의 지연이 발생할 수 있으나 배터리 소모가 적습니다.</string>
     <string name="detail_settings_appearance_icon_set_title">구독 아이콘</string>
