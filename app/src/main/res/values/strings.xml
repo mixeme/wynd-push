@@ -598,7 +598,7 @@
     <string name="server_confirm_activate_heading">Wynd asks to use a server</string>
     <string name="server_confirm_ensure_text">The address will be added to the known servers. Notification delivery will not change.</string>
     <string name="server_confirm_activate_text">Wynd notifications will arrive through this server.</string>
-    <string name="server_confirm_activate_text_app">Notifications for this app will arrive through this server. Other apps will not change.</string>
+    <string name="server_confirm_activate_text_app">Notifications for this app will arrive through this server. Other apps keep their server.</string>
     <string name="server_confirm_switch_warning">All UnifiedPush subscriptions will be re-registered: apps will receive new addresses. Subscriptions added manually in Wynd Push keep their server.</string>
     <string name="server_confirm_ensure_button">Add</string>
     <string name="server_confirm_activate_button">Use</string>

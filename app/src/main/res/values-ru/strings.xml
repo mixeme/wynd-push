@@ -520,7 +520,7 @@
     <string name="server_confirm_activate_heading">Wynd просит использовать сервер</string>
     <string name="server_confirm_ensure_text">Адрес будет добавлен в список известных серверов. Доставка уведомлений не изменится.</string>
     <string name="server_confirm_activate_text">Уведомления Wynd будут приходить через этот сервер.</string>
-    <string name="server_confirm_activate_text_app">Уведомления этого приложения будут приходить через этот сервер. Другие приложения не изменятся.</string>
+    <string name="server_confirm_activate_text_app">Уведомления этого приложения будут приходить через этот сервер. У остальных приложений сервер не изменится.</string>
     <string name="server_confirm_switch_warning">Все подписки UnifiedPush будут перерегистрированы: приложения получат новые адреса. Подписки, добавленные вручную в Wynd Push, сохранят свой сервер.</string>
     <string name="server_confirm_ensure_button">Добавить</string>
     <string name="server_confirm_activate_button">Использовать</string>
