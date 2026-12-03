@@ -1,5 +1,6 @@
 package io.heckel.ntfy.ui
 
+import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -10,7 +11,6 @@ import androidx.annotation.AttrRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.content.ContextCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.color.MaterialColors
 import io.heckel.ntfy.BuildConfig
@@ -42,6 +42,18 @@ class DesignPreviewActivity : AppCompatActivity() {
                 setContentView(R.layout.screen_settings)
                 bindSettings()
             }
+            SCREEN_APPS_EMPTY -> {
+                setContentView(R.layout.screen_apps)
+                bindAppsEmpty(noServer = true)
+            }
+            SCREEN_APPS_EMPTY_SERVER -> {
+                setContentView(R.layout.screen_apps)
+                bindAppsEmpty(noServer = false)
+            }
+            SCREEN_APPS_MULTI -> {
+                setContentView(R.layout.screen_apps)
+                bindAppsMulti()
+            }
             else -> {
                 setContentView(R.layout.screen_apps)
                 bindApps()
@@ -70,6 +82,34 @@ class DesignPreviewActivity : AppCompatActivity() {
             R.plurals.apps_subscriptions, subscriptions, subscriptions
         )
         return getString(R.string.apps_item_detail, server, count)
+    }
+
+    /**
+     * Пустые состояния: сервера нет совсем или сервер есть, а приложений нет.
+     * Разница только в строке сервера; список скрыт, показано объяснение.
+     */
+    private fun bindAppsEmpty(noServer: Boolean) {
+        val label = findViewById<TextView>(R.id.design_apps_server_label)
+        val address = findViewById<TextView>(R.id.design_apps_server_address)
+        if (noServer) {
+            label.text = getString(R.string.main_server_not_set)
+            address.text = getString(R.string.main_server_choose)
+            address.setTextColor(
+                MaterialColors.getColor(address, R.attr.colorPrimary, Color.BLACK)
+            )
+        } else {
+            address.text = STUB_SERVER
+        }
+        findViewById<View>(R.id.design_apps_list).visibility = View.GONE
+        findViewById<View>(R.id.design_apps_empty).visibility = View.VISIBLE
+    }
+
+    /** Два приложения на разных серверах: видимая многосерверность. */
+    private fun bindAppsMulti() {
+        findViewById<TextView>(R.id.design_apps_server_address).text = STUB_SERVER
+        val list = findViewById<LinearLayout>(R.id.design_apps_list)
+        addApp(list, STUB_APP_NAME, appDetail(STUB_SERVER, subscriptions = 1))
+        addApp(list, STUB_APP_NAME_2, appDetail(STUB_SERVER_2, subscriptions = 2))
     }
 
     /** Базовый кадр «Серверы»: адрес по умолчанию, неиспользуемый адрес, добавление. */
@@ -133,16 +173,20 @@ class DesignPreviewActivity : AppCompatActivity() {
     }
 
     /**
-     * Светлые системные полосы на бумаге. Настоящие экраны делают то же через
-     * Colors.statusBarNormal; здесь достаточно базового светлого состояния.
+     * Системные полосы по теме. На бумаге — тёмные значки, в тёмной теме —
+     * светлые; цвет берём из атрибута, чтобы ночные ресурсы учитывались.
      */
     private fun applySystemBars() {
-        val background = ContextCompat.getColor(this, R.color.md_theme_background)
+        val background = MaterialColors.getColor(
+            window.decorView, android.R.attr.colorBackground, Color.TRANSPARENT
+        )
         window.statusBarColor = background
         window.navigationBarColor = background
+        val dark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = true
-            isAppearanceLightNavigationBars = true
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
         }
     }
 
@@ -151,10 +195,14 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_APPS = "apps"
         const val SCREEN_SERVERS = "servers"
         const val SCREEN_SETTINGS = "settings"
+        const val SCREEN_APPS_EMPTY = "apps-empty"
+        const val SCREEN_APPS_EMPTY_SERVER = "apps-empty-server"
+        const val SCREEN_APPS_MULTI = "apps-multi"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.
         private const val STUB_SERVER = "push.wynd.mixfed.ru"
         private const val STUB_SERVER_2 = "push.wynd2.mixfed.ru"
         private const val STUB_APP_NAME = "Wynd"
+        private const val STUB_APP_NAME_2 = "Element"
     }
 }
