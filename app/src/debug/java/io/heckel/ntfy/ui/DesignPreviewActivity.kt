@@ -12,6 +12,7 @@ import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowInsetsControllerCompat
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import io.heckel.ntfy.BuildConfig
 import io.heckel.ntfy.R
@@ -63,6 +64,14 @@ class DesignPreviewActivity : AppCompatActivity() {
                 setContentView(R.layout.screen_apps)
                 bindApps()
                 showUpdateBanner()
+            }
+            SCREEN_CONFIRM_ENSURE -> {
+                setContentView(R.layout.activity_server_confirm)
+                bindConfirm(activate = false)
+            }
+            SCREEN_CONFIRM_ACTIVATE -> {
+                setContentView(R.layout.activity_server_confirm)
+                bindConfirm(activate = true)
             }
             else -> {
                 setContentView(R.layout.screen_apps)
@@ -130,6 +139,29 @@ class DesignPreviewActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.design_apps_update_text).text =
             getString(R.string.main_banner_update_text, STUB_UPDATE_VERSION)
         findViewById<View>(R.id.design_apps_update).visibility = View.VISIBLE
+    }
+
+    /**
+     * Подтверждения ENSURE/ACTIVATE. Это настоящий экран приложения
+     * (`activity_server_confirm`); в предпросмотре подставлены адрес и новые
+     * тексты. Предупреждение о перерегистрации скрыто: в модели с несколькими
+     * серверами ACTIVATE относится к приложению-вызывающему.
+     */
+    private fun bindConfirm(activate: Boolean) {
+        findViewById<TextView>(R.id.server_confirm_address).text = STUB_SERVER
+        findViewById<TextView>(R.id.server_confirm_heading).setText(
+            if (activate) R.string.server_confirm_activate_heading
+            else R.string.server_confirm_ensure_heading
+        )
+        findViewById<TextView>(R.id.server_confirm_text).setText(
+            if (activate) R.string.server_confirm_activate_text_app
+            else R.string.server_confirm_ensure_text
+        )
+        findViewById<TextView>(R.id.server_confirm_warning).visibility = View.GONE
+        findViewById<MaterialButton>(R.id.server_confirm_action).setText(
+            if (activate) R.string.server_confirm_activate_button
+            else R.string.server_confirm_ensure_button
+        )
     }
 
     /** Базовый кадр «Серверы»: адрес по умолчанию, неиспользуемый адрес, добавление. */
@@ -220,6 +252,8 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_APPS_MULTI = "apps-multi"
         const val SCREEN_APPS_PROBLEM = "apps-problem"
         const val SCREEN_APPS_UPDATE = "apps-update"
+        const val SCREEN_CONFIRM_ENSURE = "confirm-ensure"
+        const val SCREEN_CONFIRM_ACTIVATE = "confirm-activate"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.
         private const val STUB_SERVER = "push.wynd.mixfed.ru"
