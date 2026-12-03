@@ -10,6 +10,7 @@ import android.widget.TextView
 import androidx.annotation.AttrRes
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.button.MaterialButton
@@ -33,6 +34,14 @@ import io.heckel.ntfy.R
 class DesignPreviewActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Тёмная тема для кадров: предпросмотр следует системной теме, но на
+        // части прошивок системного переключателя нет. Extra делает тему
+        // независимой от устройства.
+        if (intent.getStringExtra(EXTRA_THEME) == THEME_DARK) {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+        } else {
+            AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        }
         super.onCreate(savedInstanceState)
         when (intent.getStringExtra(EXTRA_SCREEN)) {
             SCREEN_SERVERS -> {
@@ -245,6 +254,8 @@ class DesignPreviewActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_SCREEN = "screen"
+        const val EXTRA_THEME = "theme"
+        const val THEME_DARK = "dark"
         const val SCREEN_APPS = "apps"
         const val SCREEN_SERVERS = "servers"
         const val SCREEN_SETTINGS = "settings"
