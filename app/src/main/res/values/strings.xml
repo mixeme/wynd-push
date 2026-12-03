@@ -657,4 +657,6 @@
     <string name="main_banner_delivery_problem">Notifications may not be delivered. Check permissions and battery optimization.</string>
     <string name="main_banner_check">Check</string>
     <string name="main_banner_close">Close</string>
+    <string name="server_add_address_hint">Server address</string>
+    <string name="server_add_address_example" translatable="false">https://push.example.ru</string>
 </resources>

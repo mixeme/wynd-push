@@ -585,4 +585,6 @@
     <string name="main_banner_delivery_problem">Уведомления могут не доставляться. Проверьте разрешения и оптимизацию батареи.</string>
     <string name="main_banner_check">Проверить</string>
     <string name="main_banner_close">Закрыть</string>
+    <string name="server_add_address_hint">Адрес сервера</string>
+    <string name="server_add_address_example" translatable="false">https://push.example.ru</string>
 </resources>

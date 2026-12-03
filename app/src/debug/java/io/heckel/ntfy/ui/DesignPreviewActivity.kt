@@ -73,6 +73,7 @@ class DesignPreviewActivity : AppCompatActivity() {
                 setContentView(R.layout.activity_server_confirm)
                 bindConfirm(activate = true)
             }
+            SCREEN_ADD_SERVER -> setContentView(R.layout.screen_add_server)
             else -> {
                 setContentView(R.layout.screen_apps)
                 bindApps()
@@ -254,6 +255,7 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_APPS_UPDATE = "apps-update"
         const val SCREEN_CONFIRM_ENSURE = "confirm-ensure"
         const val SCREEN_CONFIRM_ACTIVATE = "confirm-activate"
+        const val SCREEN_ADD_SERVER = "add-server"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.
         private const val STUB_SERVER = "push.wynd.mixfed.ru"
