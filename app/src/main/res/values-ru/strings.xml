@@ -552,7 +552,7 @@
     <string name="main_server_not_set">Сервер не выбран</string>
     <string name="main_server_choose">Выбрать</string>
     <string name="main_apps_empty_title">Пока ни одно приложение не получает уведомления через Wynd Push.</string>
-    <string name="main_apps_empty_body">Приложения подключаются сами, когда вы включаете в них уведомления.</string>
+    <string name="main_apps_empty_body">Приложения подключаются сами, когда вы включаете в них уведомления. Wynd Push только доставляет уведомления — сами уведомления показывают приложения.</string>
     <string name="main_apps_footer">Wynd Push только доставляет уведомления. Сами уведомления показывают приложения.</string>
     <string name="apps_item_detail">%1$s · %2$s</string>
     <plurals name="apps_subscriptions">

@@ -630,7 +630,7 @@
     <string name="main_server_not_set">No server selected</string>
     <string name="main_server_choose">Choose</string>
     <string name="main_apps_empty_title">No apps receive notifications through Wynd Push yet.</string>
-    <string name="main_apps_empty_body">Apps connect themselves when you turn on notifications in them.</string>
+    <string name="main_apps_empty_body">Apps connect themselves when you turn on notifications in them. Wynd Push only delivers notifications — the apps show the notifications themselves.</string>
     <string name="main_apps_footer">Wynd Push only delivers notifications. The apps show the notifications themselves.</string>
     <string name="apps_item_detail">%1$s · %2$s</string>
     <plurals name="apps_subscriptions">

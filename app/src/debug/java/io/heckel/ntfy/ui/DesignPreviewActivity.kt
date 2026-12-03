@@ -102,6 +102,9 @@ class DesignPreviewActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.design_apps_list).visibility = View.GONE
         findViewById<View>(R.id.design_apps_empty).visibility = View.VISIBLE
+        // В пустом состоянии два блока текста: заголовок и объединённый абзац.
+        // Отдельный футер здесь дублировал бы вторую половину абзаца.
+        findViewById<View>(R.id.design_apps_footer).visibility = View.GONE
     }
 
     /** Два приложения на разных серверах: видимая многосерверность. */
