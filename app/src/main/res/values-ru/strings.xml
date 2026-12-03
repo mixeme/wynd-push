@@ -581,4 +581,7 @@
     <string name="settings_about_app_header">О приложении</string>
     <string name="settings_whats_new">Что нового</string>
     <string name="settings_license">Лицензия Apache-2.0</string>
+    <string name="main_banner_delivery_problem">Уведомления могут не доставляться. Проверьте разрешения и оптимизацию батареи.</string>
+    <string name="main_banner_check">Проверить</string>
+    <string name="main_banner_close">Закрыть</string>
 </resources>

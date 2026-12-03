@@ -653,4 +653,7 @@
     <string name="settings_about_app_header">About</string>
     <string name="settings_whats_new">What\'s new</string>
     <string name="settings_license">Apache-2.0 license</string>
+    <string name="main_banner_delivery_problem">Notifications may not be delivered. Check permissions and battery optimization.</string>
+    <string name="main_banner_check">Check</string>
+    <string name="main_banner_close">Close</string>
 </resources>

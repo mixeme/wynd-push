@@ -54,6 +54,16 @@ class DesignPreviewActivity : AppCompatActivity() {
                 setContentView(R.layout.screen_apps)
                 bindAppsMulti()
             }
+            SCREEN_APPS_PROBLEM -> {
+                setContentView(R.layout.screen_apps)
+                bindApps()
+                findViewById<View>(R.id.design_apps_problem).visibility = View.VISIBLE
+            }
+            SCREEN_APPS_UPDATE -> {
+                setContentView(R.layout.screen_apps)
+                bindApps()
+                showUpdateBanner()
+            }
             else -> {
                 setContentView(R.layout.screen_apps)
                 bindApps()
@@ -113,6 +123,13 @@ class DesignPreviewActivity : AppCompatActivity() {
         val list = findViewById<LinearLayout>(R.id.design_apps_list)
         addApp(list, STUB_APP_NAME, appDetail(STUB_SERVER, subscriptions = 1))
         addApp(list, STUB_APP_NAME_2, appDetail(STUB_SERVER_2, subscriptions = 2))
+    }
+
+    /** Баннер обновления: версия подставная, как в кадрах 30.11. */
+    private fun showUpdateBanner() {
+        findViewById<TextView>(R.id.design_apps_update_text).text =
+            getString(R.string.main_banner_update_text, STUB_UPDATE_VERSION)
+        findViewById<View>(R.id.design_apps_update).visibility = View.VISIBLE
     }
 
     /** Базовый кадр «Серверы»: адрес по умолчанию, неиспользуемый адрес, добавление. */
@@ -201,11 +218,14 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_APPS_EMPTY = "apps-empty"
         const val SCREEN_APPS_EMPTY_SERVER = "apps-empty-server"
         const val SCREEN_APPS_MULTI = "apps-multi"
+        const val SCREEN_APPS_PROBLEM = "apps-problem"
+        const val SCREEN_APPS_UPDATE = "apps-update"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.
         private const val STUB_SERVER = "push.wynd.mixfed.ru"
         private const val STUB_SERVER_2 = "push.wynd2.mixfed.ru"
         private const val STUB_APP_NAME = "Wynd"
         private const val STUB_APP_NAME_2 = "Element"
+        private const val STUB_UPDATE_VERSION = "0.1.5"
     }
 }
