@@ -519,6 +519,8 @@
     <string name="server_sheet_make_default_summary">Новые подключения будут использовать этот адрес.</string>
     <string name="server_sheet_delete">Удалить сервер</string>
     <string name="server_sheet_delete_summary">Адрес исчезнет из списка.</string>
+    <string name="server_sheet_delete_no_default">Сначала выберите сервер по умолчанию.</string>
+    <string name="server_delete_unused_message">Адрес %1$s будет удалён из списка.</string>
     <string name="server_sheet_cancel">Отмена</string>
 
     <!-- Удаление используемого сервера: приложения переезжают на сервер по умолчанию -->

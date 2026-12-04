@@ -79,6 +79,13 @@
                     android:value=".ui.MainActivity"/>
         </activity>
 
+        <!-- Servers screen (redesign 04.12.2026): default server and usage per address. -->
+        <activity
+                android:name=".ui.ServerListActivity"
+                android:exported="false"
+                android:label="@string/settings_general_servers_title"
+                android:parentActivityName=".ui.SettingsActivity" />
+
         <!-- Wynd confirmation screen: another app may open it, the user decides. -->
         <activity
                 android:name=".servers.ServerConfirmActivity"

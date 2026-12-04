@@ -171,6 +171,15 @@ class SettingsActivity : AppCompatActivity(), PreferenceFragmentCompat.OnPrefere
             serviceManager = SubscriberServiceManager(requireActivity())
             autoDownloadSelection = repository.getAutoDownloadMaxSize() // Only used for <= Android P, due to permissions request
 
+            // Экран «Серверы» (редизайн 04.12.2026) открывается отдельной
+            // активностью: прежний PreferenceFragment заменён новым экраном.
+            context?.getString(R.string.settings_general_default_base_url_key)?.let { key ->
+                findPreference<Preference>(key)?.setOnPreferenceClickListener {
+                    startActivity(Intent(requireContext(), ServerListActivity::class.java))
+                    true
+                }
+            }
+
             // Important note: We do not use the default shared prefs to store settings. Every
             // preferenceDataStore is overridden to use the repository. This is convenient, because
             // everybody has access to the repository.

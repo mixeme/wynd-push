@@ -37,8 +37,7 @@
     <PreferenceCategory app:title="@string/settings_general_header">
         <Preference
                 app:key="@string/settings_general_default_base_url_key"
-                app:title="@string/settings_general_servers_title"
-                app:fragment="io.heckel.ntfy.ui.ServerListFragment" />
+                app:title="@string/settings_general_servers_title" />
         <Preference
                 app:key="@string/settings_general_users_key"
                 app:title="@string/settings_general_users_title"

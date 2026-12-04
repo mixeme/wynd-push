@@ -597,6 +597,8 @@
 	<string name="server_sheet_make_default_summary">New connections will use this address.</string>
 	<string name="server_sheet_delete">Delete server</string>
 	<string name="server_sheet_delete_summary">The address will be removed from the list.</string>
+	<string name="server_sheet_delete_no_default">Choose a default server first.</string>
+	<string name="server_delete_unused_message">%1$s will be removed from the list.</string>
 	<string name="server_sheet_cancel">Cancel</string>
 
 	<!-- Deleting a used server: apps move to the default server -->

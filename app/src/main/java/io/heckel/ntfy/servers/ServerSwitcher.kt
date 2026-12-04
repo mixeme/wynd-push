@@ -109,6 +109,70 @@ class ServerSwitcher(
         )
     }
 
+    /**
+     * Переносит подписки UnifiedPush с сервера [from] на [to], не меняя
+     * сервер по умолчанию. Нужен при удалении используемого сервера: его
+     * приложения переезжают на сервер по умолчанию и продолжают получать
+     * уведомления. Ручные подписки ntfy сохраняют свой сервер.
+     */
+    suspend fun moveSubscriptions(from: String, to: String): Result = UpSync.mutex.withLock {
+        moveLocked(from, to)
+    }
+
+    private suspend fun moveLocked(from: String, to: String): Result {
+        val source = ServerAddress.normalize(from)
+            ?: return Result(knownServers.active(), null, 0, 0, Error.INVALID_ADDRESS)
+        val target = ServerAddress.normalize(to)
+            ?: return Result(knownServers.active(), null, 0, 0, Error.INVALID_ADDRESS)
+        if (source == target) {
+            return Result(knownServers.active(), source, 0, 0, null)
+        }
+
+        val targets = subscriptions.list().filter { subscription ->
+            subscription.upAppId != null &&
+                subscription.upConnectorToken != null &&
+                subscription.baseUrl == source
+        }
+
+        var updated = 0
+        var failed = 0
+        targets.forEach { subscription ->
+            val appId = subscription.upAppId ?: return@forEach
+            val connectorToken = subscription.upConnectorToken ?: return@forEach
+            val topic = newTopic()
+            val changed = subscription.copy(
+                baseUrl = target,
+                topic = topic,
+                instant = true,
+                lastNotificationId = null
+            )
+            try {
+                subscriptions.update(changed)
+                updated++
+            } catch (_: Exception) {
+                failed++
+                return@forEach
+            }
+            try {
+                endpointSender.send(appId, connectorToken, topicUrlUp(target, topic))
+            } catch (_: Exception) {
+                // Приложение восстановится: повторный REGISTER вернёт сохранённый endpoint.
+            }
+        }
+
+        if (failed == 0 && updated > 0) {
+            onSubscriptionsChanged()
+        }
+
+        return Result(
+            active = knownServers.active(),
+            previous = source,
+            updated = updated,
+            failed = failed,
+            error = if (failed == 0) null else Error.PARTIAL
+        )
+    }
+
     companion object {
         fun from(context: Context, repository: Repository): ServerSwitcher {
             return ServerSwitcher(
