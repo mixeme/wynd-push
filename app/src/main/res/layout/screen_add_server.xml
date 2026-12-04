@@ -57,9 +57,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:hint="@string/server_add_address_hint"
-                app:helperText="@string/server_add_address_example"
-                app:helperTextEnabled="true">
+                android:hint="@string/server_add_address_hint">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/design_add_server_address"
@@ -70,6 +68,21 @@
                     android:maxLines="1" />
 
             </com.google.android.material.textfield.TextInputLayout>
+
+            <!--
+              Пояснение отдельной строкой, а не helperText: у helperText
+              свой отступ, и он не совпадал с текстом поля. Здесь левый край
+              16 dp и зазор 4 dp заданы явно.
+            -->
+            <TextView
+                android:id="@+id/design_add_server_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="4dp"
+                android:text="@string/server_add_address_example"
+                android:textAppearance="@style/TextAppearance.Wynd.Small"
+                android:textColor="?attr/colorOnSurfaceVariant" />
 
         </LinearLayout>
 
