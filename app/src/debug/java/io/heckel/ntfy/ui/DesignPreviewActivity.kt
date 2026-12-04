@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowInsetsControllerCompat
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import io.heckel.ntfy.BuildConfig
@@ -83,6 +84,11 @@ class DesignPreviewActivity : AppCompatActivity() {
                 bindConfirm(activate = true)
             }
             SCREEN_ADD_SERVER -> setContentView(R.layout.screen_add_server)
+            SCREEN_SERVERS_SHEET -> {
+                setContentView(R.layout.screen_servers)
+                bindServers()
+                showServerSheet(unused = intent.getBooleanExtra(EXTRA_UNUSED, false))
+            }
             else -> {
                 setContentView(R.layout.screen_apps)
                 bindApps()
@@ -216,6 +222,28 @@ class DesignPreviewActivity : AppCompatActivity() {
         container.addView(row)
     }
 
+    /**
+     * Лист действий сервера — решение владельца 04.12.2026: открывается
+     * нажатием по строке, отдельная строка «Отмена», «Удалить» красным,
+     * у сервера по умолчанию листа нет.
+     *
+     * Кадр показывает два состояния: неиспользуемый адрес (обе строки) и
+     * используемый (только «Сделать сервером по умолчанию»). Строка
+     * «Удалить» есть только у неиспользуемого — удаление другого сервера
+     * сломало бы доставку приложений, которые им пользуются.
+     */
+    private fun showServerSheet(unused: Boolean) {
+        val sheet = BottomSheetDialog(this, R.style.ThemeOverlay_Wynd_BottomSheetDialog)
+        val content = layoutInflater.inflate(R.layout.server_action_sheet, null)
+        content.findViewById<TextView>(R.id.server_sheet_title).text = STUB_SERVER_2
+        if (!unused) {
+            content.findViewById<View>(R.id.server_sheet_delete).visibility = View.GONE
+        }
+        content.findViewById<View>(R.id.server_sheet_cancel).setOnClickListener { sheet.dismiss() }
+        sheet.setContentView(content)
+        sheet.show()
+    }
+
     /** Базовый кадр настроек: три раздела и живые подписи. */
     private fun bindSettings() {
         findViewById<TextView>(R.id.design_settings_servers_summary).text =
@@ -267,6 +295,8 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_CONFIRM_ENSURE = "confirm-ensure"
         const val SCREEN_CONFIRM_ACTIVATE = "confirm-activate"
         const val SCREEN_ADD_SERVER = "add-server"
+        const val SCREEN_SERVERS_SHEET = "servers-sheet"
+        const val EXTRA_UNUSED = "unused"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.
         private const val STUB_SERVER = "push.wynd.mixfed.ru"

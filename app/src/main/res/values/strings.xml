@@ -590,9 +590,16 @@
     <string name="server_list_delete_active">The active server cannot be deleted. Switch delivery first.</string>
     <string name="server_list_added">Server added</string>
     <string name="server_list_invalid">Invalid server address</string>
-    <string name="default_server_dialog_title">Add server</string>
+	<string name="default_server_dialog_title">Add server</string>
 
-    <!-- Confirmation screen for the Wynd contract -->
+	<!-- Server action sheet -->
+	<string name="server_sheet_make_default">Make default server</string>
+	<string name="server_sheet_make_default_summary">New connections will use this address.</string>
+	<string name="server_sheet_delete">Delete server</string>
+	<string name="server_sheet_delete_summary">The address will be removed from the list.</string>
+	<string name="server_sheet_cancel">Cancel</string>
+
+	<!-- Confirmation screen for the Wynd contract -->
     <string name="server_confirm_title">Server connection</string>
     <string name="server_confirm_ensure_heading">Wynd asks to add a server</string>
     <string name="server_confirm_activate_heading">Wynd asks to use a server</string>

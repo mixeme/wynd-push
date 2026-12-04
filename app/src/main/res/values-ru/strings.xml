@@ -514,6 +514,13 @@
     <string name="server_list_invalid">Неверный адрес сервера</string>
     <string name="default_server_dialog_title">Добавить сервер</string>
 
+    <!-- Лист действий сервера -->
+    <string name="server_sheet_make_default">Сделать сервером по умолчанию</string>
+    <string name="server_sheet_make_default_summary">Новые подключения будут использовать этот адрес.</string>
+    <string name="server_sheet_delete">Удалить сервер</string>
+    <string name="server_sheet_delete_summary">Адрес исчезнет из списка.</string>
+    <string name="server_sheet_cancel">Отмена</string>
+
     <!-- Экран подтверждения для Wynd -->
     <string name="server_confirm_title">Подключение сервера</string>
     <string name="server_confirm_ensure_heading">Wynd просит добавить сервер</string>

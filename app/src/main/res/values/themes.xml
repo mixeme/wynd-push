@@ -228,4 +228,26 @@
         <item name="android:windowEnterAnimation">@anim/slide_in_bottom</item>
         <item name="android:windowExitAnimation">@anim/slide_out_bottom</item>
     </style>
+
+    <!--
+      Нижний лист действий (04.12.2026). Скругление только сверху, 16 dp:
+      карточки Wynd — 14 dp, лист на всю ширину окна и на 14 смотрится
+      чуть острее; 16 — ближайшая ступень design-кода.
+    -->
+    <style name="ThemeOverlay.Wynd.BottomSheetDialog" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Wynd.BottomSheet.Modal</item>
+    </style>
+
+    <style name="Widget.Wynd.BottomSheet.Modal" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/WyndSheetShape</item>
+        <item name="backgroundTint">?attr/colorSurface</item>
+    </style>
+
+    <style name="WyndSheetShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">16dp</item>
+        <item name="cornerSizeTopRight">16dp</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
 </resources>
