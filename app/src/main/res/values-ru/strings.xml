@@ -514,12 +514,43 @@
     <string name="server_list_invalid">Неверный адрес сервера</string>
     <string name="default_server_dialog_title">Добавить сервер</string>
 
+    <!-- Лист действий сервера -->
+    <string name="server_sheet_make_default">Сделать сервером по умолчанию</string>
+    <string name="server_sheet_make_default_summary">Новые подключения будут использовать этот адрес.</string>
+    <string name="server_sheet_delete">Удалить сервер</string>
+    <string name="server_sheet_delete_summary">Адрес исчезнет из списка.</string>
+    <string name="server_sheet_cancel">Отмена</string>
+
+    <!-- Удаление используемого сервера: приложения переезжают на сервер по умолчанию -->
+    <plurals name="server_sheet_delete_switch">
+        <item quantity="one">%1$d приложение переключится на сервер по умолчанию %2$s.</item>
+        <item quantity="few">%1$d приложения переключатся на сервер по умолчанию %2$s.</item>
+        <item quantity="many">%1$d приложений переключатся на сервер по умолчанию %2$s.</item>
+        <item quantity="other">%1$d приложения переключатся на сервер по умолчанию %2$s.</item>
+    </plurals>
+    <plurals name="server_delete_used_message">
+        <item quantity="one">%1$d приложение переключится на сервер по умолчанию %2$s и продолжит получать уведомления.</item>
+        <item quantity="few">%1$d приложения переключатся на сервер по умолчанию %2$s и продолжат получать уведомления.</item>
+        <item quantity="many">%1$d приложений переключатся на сервер по умолчанию %2$s и продолжат получать уведомления.</item>
+        <item quantity="other">%1$d приложения переключатся на сервер по умолчанию %2$s и продолжат получать уведомления.</item>
+    </plurals>
+
+    <!-- Лист приложения и выбор сервера -->
+    <string name="app_sheet_change_server">Сменить сервер</string>
+    <string name="app_sheet_current">Сейчас: %1$s</string>
+    <string name="app_server_sheet_title">Сервер для %1$s</string>
+    <string name="app_sheet_delete">Удалить из Wynd Push</string>
+    <string name="app_sheet_delete_summary">Приложение перестанет получать уведомления.</string>
+    <string name="app_delete_title">Удалить приложение из Wynd Push?</string>
+    <string name="app_delete_message">Уведомления приложения %1$s перестанут приходить.</string>
+
     <!-- Экран подтверждения для Wynd -->
     <string name="server_confirm_title">Подключение сервера</string>
     <string name="server_confirm_ensure_heading">Wynd просит добавить сервер</string>
     <string name="server_confirm_activate_heading">Wynd просит использовать сервер</string>
     <string name="server_confirm_ensure_text">Адрес будет добавлен в список известных серверов. Доставка уведомлений не изменится.</string>
     <string name="server_confirm_activate_text">Уведомления Wynd будут приходить через этот сервер.</string>
+    <string name="server_confirm_activate_text_app">Уведомления этого приложения будут приходить через этот сервер. У остальных приложений сервер не изменится.</string>
     <string name="server_confirm_switch_warning">Все подписки UnifiedPush будут перерегистрированы: приложения получат новые адреса. Подписки, добавленные вручную в Wynd Push, сохранят свой сервер.</string>
     <string name="server_confirm_ensure_button">Добавить</string>
     <string name="server_confirm_activate_button">Использовать</string>
@@ -545,4 +576,45 @@
     <string name="update_verifying">Проверяем подпись…</string>
     <string name="update_installing">Открываем установку…</string>
     <string name="update_error">Не удалось скачать обновление. Попробуйте ещё раз.</string>
+
+    <!-- Редизайн 03.12.2026: приложения, серверы, настройки. -->
+    <string name="main_apps_title">Приложения</string>
+    <string name="main_server_default_label">Сервер по умолчанию</string>
+    <string name="main_server_not_set">Сервер не выбран</string>
+    <string name="main_server_choose">Выбрать</string>
+    <string name="main_apps_empty_title">Пока ни одно приложение не получает уведомления через Wynd Push.</string>
+    <string name="main_apps_empty_body">Приложения подключаются сами, когда вы включаете в них уведомления. Wynd Push только доставляет уведомления — сами уведомления показывают приложения.</string>
+    <string name="main_apps_footer">Wynd Push только доставляет уведомления. Сами уведомления показывают приложения.</string>
+    <string name="apps_item_detail">%1$s · %2$s</string>
+    <plurals name="apps_subscriptions">
+        <item quantity="one">%d подписка</item>
+        <item quantity="few">%d подписки</item>
+        <item quantity="many">%d подписок</item>
+        <item quantity="other">%d подписки</item>
+    </plurals>
+    <string name="server_row_default">по умолчанию</string>
+    <string name="server_row_unused">не используется</string>
+    <plurals name="server_used_apps">
+        <item quantity="one">используется: %d приложение</item>
+        <item quantity="few">используется: %d приложения</item>
+        <item quantity="many">используется: %d приложений</item>
+        <item quantity="other">используется: %d приложения</item>
+    </plurals>
+    <string name="settings_delivery_header">Доставка</string>
+    <plurals name="settings_servers_summary">
+        <item quantity="one">%1$d сервер · по умолчанию %2$s</item>
+        <item quantity="few">%1$d сервера · по умолчанию %2$s</item>
+        <item quantity="many">%1$d серверов · по умолчанию %2$s</item>
+        <item quantity="other">%1$d сервера · по умолчанию %2$s</item>
+    </plurals>
+    <string name="settings_theme_title">Тема</string>
+    <string name="settings_theme_system">Системная</string>
+    <string name="settings_about_app_header">О приложении</string>
+    <string name="settings_whats_new">Что нового</string>
+    <string name="settings_license">Лицензия Apache-2.0</string>
+    <string name="main_banner_delivery_problem">Уведомления могут не доставляться. Проверьте разрешения и оптимизацию батареи.</string>
+    <string name="main_banner_check">Проверить</string>
+    <string name="main_banner_close">Закрыть</string>
+    <string name="server_add_address_hint">Адрес сервера</string>
+    <string name="server_add_address_example" translatable="false">https://push.example.ru</string>
 </resources>

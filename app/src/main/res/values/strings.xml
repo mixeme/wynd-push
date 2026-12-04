@@ -590,14 +590,41 @@
     <string name="server_list_delete_active">The active server cannot be deleted. Switch delivery first.</string>
     <string name="server_list_added">Server added</string>
     <string name="server_list_invalid">Invalid server address</string>
-    <string name="default_server_dialog_title">Add server</string>
+	<string name="default_server_dialog_title">Add server</string>
 
-    <!-- Confirmation screen for the Wynd contract -->
+	<!-- Server action sheet -->
+	<string name="server_sheet_make_default">Make default server</string>
+	<string name="server_sheet_make_default_summary">New connections will use this address.</string>
+	<string name="server_sheet_delete">Delete server</string>
+	<string name="server_sheet_delete_summary">The address will be removed from the list.</string>
+	<string name="server_sheet_cancel">Cancel</string>
+
+	<!-- Deleting a used server: apps move to the default server -->
+	<plurals name="server_sheet_delete_switch">
+		<item quantity="one">%1$d app will switch to the default server %2$s.</item>
+		<item quantity="other">%1$d apps will switch to the default server %2$s.</item>
+	</plurals>
+	<plurals name="server_delete_used_message">
+		<item quantity="one">%1$d app will switch to the default server %2$s and keep receiving notifications.</item>
+		<item quantity="other">%1$d apps will switch to the default server %2$s and keep receiving notifications.</item>
+	</plurals>
+
+	<!-- App action sheet and server picker -->
+	<string name="app_sheet_change_server">Change server</string>
+	<string name="app_sheet_current">Currently: %1$s</string>
+	<string name="app_server_sheet_title">Server for %1$s</string>
+	<string name="app_sheet_delete">Remove from Wynd Push</string>
+	<string name="app_sheet_delete_summary">The app will stop receiving notifications.</string>
+	<string name="app_delete_title">Remove the app from Wynd Push?</string>
+	<string name="app_delete_message">Notifications for %1$s will stop.</string>
+
+	<!-- Confirmation screen for the Wynd contract -->
     <string name="server_confirm_title">Server connection</string>
     <string name="server_confirm_ensure_heading">Wynd asks to add a server</string>
     <string name="server_confirm_activate_heading">Wynd asks to use a server</string>
     <string name="server_confirm_ensure_text">The address will be added to the known servers. Notification delivery will not change.</string>
     <string name="server_confirm_activate_text">Wynd notifications will arrive through this server.</string>
+    <string name="server_confirm_activate_text_app">Notifications for this app will arrive through this server. Other apps keep their server.</string>
     <string name="server_confirm_switch_warning">All UnifiedPush subscriptions will be re-registered: apps will receive new addresses. Subscriptions added manually in Wynd Push keep their server.</string>
     <string name="server_confirm_ensure_button">Add</string>
     <string name="server_confirm_activate_button">Use</string>
@@ -623,4 +650,39 @@
     <string name="update_verifying">Checking the signature…</string>
     <string name="update_installing">Opening the installer…</string>
     <string name="update_error">Could not download the update. Try again.</string>
+
+    <!-- Redesign 03.12.2026: apps, servers, settings. -->
+    <string name="main_apps_title">Apps</string>
+    <string name="main_server_default_label">Default server</string>
+    <string name="main_server_not_set">No server selected</string>
+    <string name="main_server_choose">Choose</string>
+    <string name="main_apps_empty_title">No apps receive notifications through Wynd Push yet.</string>
+    <string name="main_apps_empty_body">Apps connect themselves when you turn on notifications in them. Wynd Push only delivers notifications — the apps show the notifications themselves.</string>
+    <string name="main_apps_footer">Wynd Push only delivers notifications. The apps show the notifications themselves.</string>
+    <string name="apps_item_detail">%1$s · %2$s</string>
+    <plurals name="apps_subscriptions">
+        <item quantity="one">%d subscription</item>
+        <item quantity="other">%d subscriptions</item>
+    </plurals>
+    <string name="server_row_default">default</string>
+    <string name="server_row_unused">not used</string>
+    <plurals name="server_used_apps">
+        <item quantity="one">used by %d app</item>
+        <item quantity="other">used by %d apps</item>
+    </plurals>
+    <string name="settings_delivery_header">Delivery</string>
+    <plurals name="settings_servers_summary">
+        <item quantity="one">%1$d server · default %2$s</item>
+        <item quantity="other">%1$d servers · default %2$s</item>
+    </plurals>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_system">System</string>
+    <string name="settings_about_app_header">About</string>
+    <string name="settings_whats_new">What\'s new</string>
+    <string name="settings_license">Apache-2.0 license</string>
+    <string name="main_banner_delivery_problem">Notifications may not be delivered. Check permissions and battery optimization.</string>
+    <string name="main_banner_check">Check</string>
+    <string name="main_banner_close">Close</string>
+    <string name="server_add_address_hint">Server address</string>
+    <string name="server_add_address_example" translatable="false">https://push.example.ru</string>
 </resources>

@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Лист действий сервера (bottom sheet).
+  Открывается по нажатию на строку сервера (кроме сервера по умолчанию).
+  Строка заголовка — адрес сервера; действия: «Сделать сервером по умолчанию»,
+  «Удалить сервер» (красный, только у неиспользуемого), «Отмена».
+-->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="?attr/colorSurface"
+    android:paddingBottom="8dp">
+
+    <TextView
+        android:id="@+id/server_sheet_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp"
+        android:textAppearance="@style/TextAppearance.Wynd.LabelLarge"
+        android:textColor="?attr/colorPrimary" />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutline" />
+
+    <!-- Сделать сервером по умолчанию -->
+    <LinearLayout
+        android:id="@+id/server_sheet_make_default"
+        style="@style/WyndSheetRow">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_wynd_server"
+            android:contentDescription="@null" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/server_sheet_make_default_text"
+                style="@style/WyndScreenTitle"
+                android:text="@string/server_sheet_make_default" />
+
+            <TextView
+                style="@style/WyndScreenSummary"
+                android:text="@string/server_sheet_make_default_summary" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Удалить сервер: только у неиспользуемого адреса -->
+    <LinearLayout
+        android:id="@+id/server_sheet_delete"
+        style="@style/WyndSheetRow">
+
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginEnd="16dp"
+            android:src="@drawable/ic_delete_white_20dp"
+            android:tint="?attr/colorError"
+            android:contentDescription="@null" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:paddingTop="12dp"
+            android:paddingBottom="12dp">
+
+            <TextView
+                android:id="@+id/server_sheet_delete_text"
+                style="@style/WyndScreenTitle"
+                android:text="@string/server_sheet_delete"
+                android:textColor="?attr/colorError" />
+
+            <TextView
+                android:id="@+id/server_sheet_delete_summary"
+                style="@style/WyndScreenSummary"
+                android:text="@string/server_sheet_delete_summary" />
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutline" />
+
+    <!-- Отмена -->
+    <LinearLayout
+        android:id="@+id/server_sheet_cancel"
+        style="@style/WyndSheetRow">
+
+        <TextView
+            android:id="@+id/server_sheet_cancel_text"
+            style="@style/WyndScreenTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="16dp"
+            android:paddingBottom="16dp"
+            android:gravity="center_horizontal"
+            android:text="@string/server_sheet_cancel"
+            android:textColor="?attr/colorPrimary" />
+
+    </LinearLayout>
+
+</LinearLayout>
