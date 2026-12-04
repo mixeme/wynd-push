@@ -106,6 +106,11 @@ class DesignPreviewActivity : AppCompatActivity() {
                 bindApps()
                 showServerPicker()
             }
+            SCREEN_APPS_DELETE_CONFIRM -> {
+                setContentView(R.layout.screen_apps)
+                bindApps()
+                showAppDeleteConfirm()
+            }
             else -> {
                 setContentView(R.layout.screen_apps)
                 bindApps()
@@ -333,6 +338,20 @@ class DesignPreviewActivity : AppCompatActivity() {
         sheet.show()
     }
 
+    /**
+     * Подтверждение удаления приложения из Wynd Push: снимается подписка,
+     * само приложение остаётся на телефоне. Это разные действия, и текст
+     * говорит только о первом.
+     */
+    private fun showAppDeleteConfirm() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.app_delete_title)
+            .setMessage(getString(R.string.app_delete_message, STUB_APP_NAME))
+            .setPositiveButton(R.string.server_list_delete, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     /** Базовый кадр настроек: три раздела и живые подписи. */
     private fun bindSettings() {
         findViewById<TextView>(R.id.design_settings_servers_summary).text =
@@ -388,6 +407,7 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_DELETE_CONFIRM = "server-delete-confirm"
         const val SCREEN_APPS_SHEET = "apps-sheet"
         const val SCREEN_APPS_SERVER_SHEET = "apps-server-sheet"
+        const val SCREEN_APPS_DELETE_CONFIRM = "app-delete-confirm"
         const val EXTRA_UNUSED = "unused"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.

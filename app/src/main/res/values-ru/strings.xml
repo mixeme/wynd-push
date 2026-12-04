@@ -539,6 +539,10 @@
     <string name="app_sheet_change_server">Сменить сервер</string>
     <string name="app_sheet_current">Сейчас: %1$s</string>
     <string name="app_server_sheet_title">Сервер для %1$s</string>
+    <string name="app_sheet_delete">Удалить из Wynd Push</string>
+    <string name="app_sheet_delete_summary">Приложение перестанет получать уведомления. Само приложение останется на телефоне.</string>
+    <string name="app_delete_title">Удалить приложение из Wynd Push?</string>
+    <string name="app_delete_message">Уведомления приложения %1$s перестанут приходить. Само приложение останется на телефоне.</string>
 
     <!-- Экран подтверждения для Wynd -->
     <string name="server_confirm_title">Подключение сервера</string>
