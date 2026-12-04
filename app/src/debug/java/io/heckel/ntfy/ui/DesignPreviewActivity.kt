@@ -19,6 +19,7 @@ import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.heckel.ntfy.BuildConfig
 import io.heckel.ntfy.R
+import io.heckel.ntfy.update.ReleaseNotes
 
 /**
  * Предпросмотр базовых экранов редизайна (только debug-сборка).
@@ -110,6 +111,10 @@ class DesignPreviewActivity : AppCompatActivity() {
                 setContentView(R.layout.screen_apps)
                 bindApps()
                 showAppDeleteConfirm()
+            }
+            SCREEN_UPDATE_NOTES -> {
+                setContentView(R.layout.activity_update)
+                bindUpdateNotes()
             }
             else -> {
                 setContentView(R.layout.screen_apps)
@@ -352,6 +357,21 @@ class DesignPreviewActivity : AppCompatActivity() {
             .show()
     }
 
+    /**
+     * Экран обновления с настоящим телом релиза 0.1.4. Проверяем, что
+     * заметки выпуска больше не выглядят выровненными по центру: GitHub
+     * переносит строки с отступом в два пробела, ReleaseNotes его снимает.
+     */
+    private fun bindUpdateNotes() {
+        findViewById<TextView>(R.id.update_heading).text =
+            getString(R.string.update_heading, "0.1.4")
+        findViewById<TextView>(R.id.update_notes).apply {
+            text = ReleaseNotes.plain(STUB_UPDATE_NOTES)
+            visibility = View.VISIBLE
+        }
+        findViewById<MaterialButton>(R.id.update_action).setText(R.string.update_download)
+    }
+
     /** Базовый кадр настроек: три раздела и живые подписи. */
     private fun bindSettings() {
         findViewById<TextView>(R.id.design_settings_servers_summary).text =
@@ -408,6 +428,7 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_APPS_SHEET = "apps-sheet"
         const val SCREEN_APPS_SERVER_SHEET = "apps-server-sheet"
         const val SCREEN_APPS_DELETE_CONFIRM = "app-delete-confirm"
+        const val SCREEN_UPDATE_NOTES = "update-notes"
         const val EXTRA_UNUSED = "unused"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.
@@ -416,5 +437,14 @@ class DesignPreviewActivity : AppCompatActivity() {
         private const val STUB_APP_NAME = "Wynd"
         private const val STUB_APP_NAME_2 = "Element"
         private const val STUB_UPDATE_VERSION = "0.1.5"
+
+        // Настоящее тело релиза 0.1.4: строки перенесены с отступом в два
+        // пробела; ReleaseNotes снимает отступ — это и проверяет кадр.
+        private const val STUB_UPDATE_NOTES =
+            "- Приложение больше не называет себя ntfy: в «Настройках» и в «О программе»\n" +
+                "  оно везде «Wynd Push» — строка версии, описание UnifiedPush, будильники\n" +
+                "  и предупреждения о сервере.\n\n" +
+                "Устанавливать нужно **`wynd-push.apk`**. Файл `wynd-push-unsigned.apk` — " +
+                "тот же APK до подписи, для проверки удостоверения сборки; установить его нельзя."
     }
 }

@@ -28,6 +28,20 @@ class ReleaseNotesTest {
         assertEquals(text, ReleaseNotes.plain(text))
     }
 
+    /** GitHub переносит строки с отступом; на экране это выглядело центрированием. */
+    @Test
+    fun stripsWrappedLineIndentation() {
+        val text = "- Приложение больше не называет себя ntfy:\n" +
+            "  оно везде «Wynd Push» — строка версии,\n" +
+            "  описание UnifiedPush."
+        assertEquals(
+            "- Приложение больше не называет себя ntfy:\n" +
+                "оно везде «Wynd Push» — строка версии,\n" +
+                "описание UnifiedPush.",
+            ReleaseNotes.plain(text)
+        )
+    }
+
     @Test
     fun keepsPlainText() {
         assertEquals(

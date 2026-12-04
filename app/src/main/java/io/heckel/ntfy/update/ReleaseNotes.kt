@@ -27,7 +27,13 @@ object ReleaseNotes {
     fun plain(text: String): String = text
         .split(paragraphSplit)
         .filterNot(::isAssetNote)
-        .joinToString("\n\n")
+        // GitHub переносит длинные строки тела релиза с отступом в два
+        // пробела. TextView рисует такой отступ как есть, и заметки выглядят
+        // выровненными по центру. Снимаем отступы у каждой строки; порядок
+        // строк и пустые строки между абзацами сохраняются.
+        .joinToString("\n\n") { paragraph ->
+            paragraph.lines().joinToString("\n") { it.trim() }
+        }
         .replace(link, "$1 ($2)")
         .replace(bold, "$1")
         .replace(code, "$1")
