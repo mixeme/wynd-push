@@ -90,6 +90,7 @@
                 android:textColor="?attr/colorError" />
 
             <TextView
+                android:id="@+id/server_sheet_delete_summary"
                 style="@style/WyndScreenSummary"
                 android:text="@string/server_sheet_delete_summary" />
 

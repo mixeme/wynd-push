@@ -521,6 +521,25 @@
     <string name="server_sheet_delete_summary">Адрес исчезнет из списка.</string>
     <string name="server_sheet_cancel">Отмена</string>
 
+    <!-- Удаление используемого сервера: приложения переезжают на сервер по умолчанию -->
+    <plurals name="server_sheet_delete_switch">
+        <item quantity="one">%1$d приложение переключится на сервер по умолчанию %2$s.</item>
+        <item quantity="few">%1$d приложения переключатся на сервер по умолчанию %2$s.</item>
+        <item quantity="many">%1$d приложений переключатся на сервер по умолчанию %2$s.</item>
+        <item quantity="other">%1$d приложения переключатся на сервер по умолчанию %2$s.</item>
+    </plurals>
+    <plurals name="server_delete_used_message">
+        <item quantity="one">%1$d приложение переключится на сервер по умолчанию %2$s и продолжит получать уведомления.</item>
+        <item quantity="few">%1$d приложения переключатся на сервер по умолчанию %2$s и продолжат получать уведомления.</item>
+        <item quantity="many">%1$d приложений переключатся на сервер по умолчанию %2$s и продолжат получать уведомления.</item>
+        <item quantity="other">%1$d приложения переключатся на сервер по умолчанию %2$s и продолжат получать уведомления.</item>
+    </plurals>
+
+    <!-- Лист приложения и выбор сервера -->
+    <string name="app_sheet_change_server">Сменить сервер</string>
+    <string name="app_sheet_current">Сейчас: %1$s</string>
+    <string name="app_server_sheet_title">Сервер для %1$s</string>
+
     <!-- Экран подтверждения для Wynd -->
     <string name="server_confirm_title">Подключение сервера</string>
     <string name="server_confirm_ensure_heading">Wynd просит добавить сервер</string>

@@ -16,6 +16,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.heckel.ntfy.BuildConfig
 import io.heckel.ntfy.R
 
@@ -85,9 +86,25 @@ class DesignPreviewActivity : AppCompatActivity() {
             }
             SCREEN_ADD_SERVER -> setContentView(R.layout.screen_add_server)
             SCREEN_SERVERS_SHEET -> {
+                val used = !intent.getBooleanExtra(EXTRA_UNUSED, false)
                 setContentView(R.layout.screen_servers)
-                bindServers()
-                showServerSheet(unused = intent.getBooleanExtra(EXTRA_UNUSED, false))
+                bindServers(secondUsed = used)
+                showServerSheet(unused = !used)
+            }
+            SCREEN_DELETE_CONFIRM -> {
+                setContentView(R.layout.screen_servers)
+                bindServers(secondUsed = true)
+                showDeleteConfirm()
+            }
+            SCREEN_APPS_SHEET -> {
+                setContentView(R.layout.screen_apps)
+                bindApps()
+                showAppSheet()
+            }
+            SCREEN_APPS_SERVER_SHEET -> {
+                setContentView(R.layout.screen_apps)
+                bindApps()
+                showServerPicker()
             }
             else -> {
                 setContentView(R.layout.screen_apps)
@@ -180,11 +197,15 @@ class DesignPreviewActivity : AppCompatActivity() {
         )
     }
 
-    /** Базовый кадр «Серверы»: адрес по умолчанию, неиспользуемый адрес, добавление. */
-    private fun bindServers() {
+    /** Базовый кадр «Серверы»: адрес по умолчанию, второй адрес, добавление. */
+    private fun bindServers(secondUsed: Boolean = false) {
         val list = findViewById<LinearLayout>(R.id.design_servers_list)
         addServer(list, STUB_SERVER, usedStatus(1), isDefault = true)
-        addServer(list, STUB_SERVER_2, getString(R.string.server_row_unused), isDefault = false)
+        addServer(
+            list, STUB_SERVER_2,
+            if (secondUsed) usedStatus(2) else getString(R.string.server_row_unused),
+            isDefault = false
+        )
         addAddServer(list)
     }
 
@@ -236,10 +257,78 @@ class DesignPreviewActivity : AppCompatActivity() {
         val sheet = BottomSheetDialog(this, R.style.ThemeOverlay_Wynd_BottomSheetDialog)
         val content = layoutInflater.inflate(R.layout.server_action_sheet, null)
         content.findViewById<TextView>(R.id.server_sheet_title).text = STUB_SERVER_2
-        if (!unused) {
-            content.findViewById<View>(R.id.server_sheet_delete).visibility = View.GONE
-        }
+        content.findViewById<TextView>(R.id.server_sheet_delete_summary).text =
+            if (unused) {
+                getString(R.string.server_sheet_delete_summary)
+            } else {
+                resources.getQuantityString(
+                    R.plurals.server_sheet_delete_switch, 2, 2, STUB_SERVER
+                )
+            }
         content.findViewById<View>(R.id.server_sheet_cancel).setOnClickListener { sheet.dismiss() }
+        sheet.setContentView(content)
+        sheet.show()
+    }
+
+    /**
+     * Подтверждение удаления используемого сервера: приложения переезжают на
+     * сервер по умолчанию. Адрес удаляемого в тексте не называем — решение
+     * владельца 04.12.2026 («предложение про wynd2 убрать»).
+     */
+    private fun showDeleteConfirm() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.server_list_delete_title)
+            .setMessage(
+                resources.getQuantityString(
+                    R.plurals.server_delete_used_message, 2, 2, STUB_SERVER
+                )
+            )
+            .setPositiveButton(R.string.server_list_delete, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /**
+     * Лист действий приложения: «Сменить сервер» с текущим адресом в подписи.
+     * Выбор сервера открывается вторым листом.
+     */
+    private fun showAppSheet() {
+        val sheet = BottomSheetDialog(this, R.style.ThemeOverlay_Wynd_BottomSheetDialog)
+        val content = layoutInflater.inflate(R.layout.app_action_sheet, null)
+        content.findViewById<TextView>(R.id.app_sheet_title).text = STUB_APP_NAME
+        content.findViewById<TextView>(R.id.app_sheet_current_server).text =
+            getString(R.string.app_sheet_current, STUB_SERVER)
+        content.findViewById<View>(R.id.app_sheet_change_server).setOnClickListener {
+            sheet.dismiss()
+            showServerPicker()
+        }
+        content.findViewById<View>(R.id.app_sheet_cancel).setOnClickListener { sheet.dismiss() }
+        sheet.setContentView(content)
+        sheet.show()
+    }
+
+    /**
+     * Второй лист: выбор сервера для приложения. Текущий отмечен галочкой;
+     * нажатие выбирает сервер (в предпросмотре поведение не подключено).
+     */
+    private fun showServerPicker() {
+        val sheet = BottomSheetDialog(this, R.style.ThemeOverlay_Wynd_BottomSheetDialog)
+        val content = layoutInflater.inflate(R.layout.server_pick_sheet, null)
+        content.findViewById<TextView>(R.id.server_pick_title).text =
+            getString(R.string.app_server_sheet_title, STUB_APP_NAME)
+        val list = content.findViewById<LinearLayout>(R.id.server_pick_list)
+        listOf(STUB_SERVER to true, STUB_SERVER_2 to false).forEach { (address, current) ->
+            val row = layoutInflater.inflate(R.layout.item_server, list, false)
+            row.findViewById<TextView>(R.id.design_server_address).text = address
+            row.findViewById<View>(R.id.design_server_status).visibility = View.GONE
+            setIcon(
+                row.findViewById(R.id.design_server_icon),
+                if (current) R.drawable.ic_wynd_check else R.drawable.ic_wynd_server,
+                if (current) R.attr.colorPrimary else R.attr.colorOnSurfaceVariant
+            )
+            list.addView(row)
+        }
+        content.findViewById<View>(R.id.server_pick_cancel).setOnClickListener { sheet.dismiss() }
         sheet.setContentView(content)
         sheet.show()
     }
@@ -296,6 +385,9 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_CONFIRM_ACTIVATE = "confirm-activate"
         const val SCREEN_ADD_SERVER = "add-server"
         const val SCREEN_SERVERS_SHEET = "servers-sheet"
+        const val SCREEN_DELETE_CONFIRM = "server-delete-confirm"
+        const val SCREEN_APPS_SHEET = "apps-sheet"
+        const val SCREEN_APPS_SERVER_SHEET = "apps-server-sheet"
         const val EXTRA_UNUSED = "unused"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.

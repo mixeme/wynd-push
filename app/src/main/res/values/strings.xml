@@ -599,6 +599,21 @@
 	<string name="server_sheet_delete_summary">The address will be removed from the list.</string>
 	<string name="server_sheet_cancel">Cancel</string>
 
+	<!-- Deleting a used server: apps move to the default server -->
+	<plurals name="server_sheet_delete_switch">
+		<item quantity="one">%1$d app will switch to the default server %2$s.</item>
+		<item quantity="other">%1$d apps will switch to the default server %2$s.</item>
+	</plurals>
+	<plurals name="server_delete_used_message">
+		<item quantity="one">%1$d app will switch to the default server %2$s and keep receiving notifications.</item>
+		<item quantity="other">%1$d apps will switch to the default server %2$s and keep receiving notifications.</item>
+	</plurals>
+
+	<!-- App action sheet and server picker -->
+	<string name="app_sheet_change_server">Change server</string>
+	<string name="app_sheet_current">Currently: %1$s</string>
+	<string name="app_server_sheet_title">Server for %1$s</string>
+
 	<!-- Confirmation screen for the Wynd contract -->
     <string name="server_confirm_title">Server connection</string>
     <string name="server_confirm_ensure_heading">Wynd asks to add a server</string>
