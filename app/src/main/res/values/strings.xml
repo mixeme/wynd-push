@@ -614,9 +614,9 @@
 	<string name="app_sheet_current">Currently: %1$s</string>
 	<string name="app_server_sheet_title">Server for %1$s</string>
 	<string name="app_sheet_delete">Remove from Wynd Push</string>
-	<string name="app_sheet_delete_summary">The app will stop receiving notifications. The app itself stays on the phone.</string>
+	<string name="app_sheet_delete_summary">The app will stop receiving notifications.</string>
 	<string name="app_delete_title">Remove the app from Wynd Push?</string>
-	<string name="app_delete_message">Notifications for %1$s will stop. The app itself stays on the phone.</string>
+	<string name="app_delete_message">Notifications for %1$s will stop.</string>
 
 	<!-- Confirmation screen for the Wynd contract -->
     <string name="server_confirm_title">Server connection</string>
