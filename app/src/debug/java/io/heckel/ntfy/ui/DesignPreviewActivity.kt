@@ -112,6 +112,10 @@ class DesignPreviewActivity : AppCompatActivity() {
                 bindApps()
                 showAppDeleteConfirm()
             }
+            SCREEN_APPS_ICONS -> {
+                setContentView(R.layout.screen_apps)
+                bindAppsIcons()
+            }
             SCREEN_UPDATE_NOTES -> {
                 setContentView(R.layout.activity_update)
                 bindUpdateNotes()
@@ -131,10 +135,39 @@ class DesignPreviewActivity : AppCompatActivity() {
         addApp(list, STUB_APP_NAME, appDetail(STUB_SERVER, subscriptions = 1))
     }
 
-    private fun addApp(container: LinearLayout, name: String, detail: String) {
+    /**
+     * Родные значки приложений: у «Wynd Push» — иконка установленного пакета,
+     * у «Element» — запасной общий значок (пакета на стенде нет).
+     */
+    private fun bindAppsIcons() {
+        findViewById<TextView>(R.id.design_apps_server_address).text = STUB_SERVER
+        val list = findViewById<LinearLayout>(R.id.design_apps_list)
+        addApp(list, "Wynd Push", appDetail(STUB_SERVER, 1), BuildConfig.APPLICATION_ID)
+        addApp(list, "Element", appDetail(STUB_SERVER, 2))
+    }
+
+    private fun addApp(
+        container: LinearLayout,
+        name: String,
+        detail: String,
+        iconPackage: String? = null
+    ) {
         val row = layoutInflater.inflate(R.layout.item_app, container, false)
         row.findViewById<TextView>(R.id.design_app_name).text = name
         row.findViewById<TextView>(R.id.design_app_detail).text = detail
+        val icon = row.findViewById<ImageView>(R.id.design_app_icon)
+        // Родная иконка установленного приложения: PackageManager отдаёт её
+        // без разрешений. Общий круглый значок с подложкой нужен только
+        // запасному варианту (приложение удалено).
+        val native = iconPackage?.let { pkg ->
+            runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull()
+        }
+        if (native != null) {
+            icon.setImageDrawable(native)
+            icon.background = null
+            icon.setPadding(0, 0, 0, 0)
+            icon.imageTintList = null
+        }
         container.addView(row)
     }
 
@@ -434,6 +467,7 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_APPS_SHEET = "apps-sheet"
         const val SCREEN_APPS_SERVER_SHEET = "apps-server-sheet"
         const val SCREEN_APPS_DELETE_CONFIRM = "app-delete-confirm"
+        const val SCREEN_APPS_ICONS = "apps-icons"
         const val SCREEN_UPDATE_NOTES = "update-notes"
         const val EXTRA_UNUSED = "unused"
 
