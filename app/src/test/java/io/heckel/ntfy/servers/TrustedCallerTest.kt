@@ -8,11 +8,12 @@ import java.io.File
 
 class TrustedCallerTest {
     private val pinned = "pinned-certificate-bytes".toByteArray()
-    private val trusted = TrustedCaller(pinned)
+    private val pinnedDebug = "pinned-debug-certificate-bytes".toByteArray()
+    private val trusted = TrustedCaller(listOf(pinned, pinnedDebug))
 
     private val signatures = mutableMapOf(
         "mixeme.wynd" to arrayOf(pinned),
-        "mixeme.wynd.debug" to arrayOf(pinned),
+        "mixeme.wynd.debug" to arrayOf(pinnedDebug),
         "org.unifiedpush.example" to arrayOf("foreign-key".toByteArray())
     )
 
@@ -20,6 +21,7 @@ class TrustedCallerTest {
 
     @Test
     fun wyndReleaseAndDebugPackagesAreTrusted() {
+        // Release-оболочка подписана выпуском, debug — отладочным ключом.
         assertTrue(trusted.isTrusted("mixeme.wynd", ::lookup))
         assertTrue(trusted.isTrusted("mixeme.wynd.debug", ::lookup))
     }
@@ -56,15 +58,20 @@ class TrustedCallerTest {
     }
 
     @Test
-    fun realWyndCertificateDecodesAndMatchesItself() {
-        val pem = File("src/main/res/raw/wynd_android_cert.pem")
-        assertTrue("Сертификат Wynd должен лежать в res/raw", pem.isFile)
-        val der = TrustedCaller.decode(pem.inputStream())
-        assertTrue(der.isNotEmpty())
+    fun realWyndCertificatesDecodeAndMatchThemselves() {
+        val release = File("src/main/res/raw/wynd_android_cert.pem")
+        val debug = File("src/main/res/raw/wynd_android_debug_cert.pem")
+        assertTrue("Сертификаты Wynd должны лежать в res/raw", release.isFile && debug.isFile)
 
-        val real = TrustedCaller(der)
-        assertTrue(real.isTrusted("mixeme.wynd") { arrayOf(der) })
+        val releaseDer = TrustedCaller.decode(release.inputStream())
+        val debugDer = TrustedCaller.decode(debug.inputStream())
+        assertTrue(releaseDer.isNotEmpty() && debugDer.isNotEmpty())
+
+        val real = TrustedCaller(listOf(releaseDer, debugDer))
+        assertTrue(real.isTrusted("mixeme.wynd") { arrayOf(releaseDer) })
+        assertTrue(real.isTrusted("mixeme.wynd.debug") { arrayOf(debugDer) })
         // DER, полученный из PEM второй раз, совпадает байт в байт.
-        assertArrayEquals(der, TrustedCaller.decode(pem.inputStream()))
+        assertArrayEquals(releaseDer, TrustedCaller.decode(release.inputStream()))
+        assertArrayEquals(debugDer, TrustedCaller.decode(debug.inputStream()))
     }
 }

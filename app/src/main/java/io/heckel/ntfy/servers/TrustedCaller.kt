@@ -15,12 +15,14 @@ import java.security.cert.CertificateFactory
  * startActivityForResult), поэтому подменить её extra нельзя. Подделать
  * `EXTRA_REFERRER` можно, поэтому в решении о доверии он не участвует.
  *
- * Проверка — пакет из списка Wynd и подпись, байт в байт равная публичному
- * сертификату Wynd Android (`res/raw/wynd_android_cert.pem`, копия
- * `android/wynd-android.cert.pem` основного репозитория; при смене ключа
- * подписи файл обновляется вместе с ним).
+ * Проверка — пакет из списка Wynd и подпись, байт в байт равная одному из
+ * публичных сертификатов Wynd Android: выпуску (`res/raw/wynd_android_cert.pem`,
+ * копия `android/wynd-android.cert.pem` основного репозитория) и отладочному
+ * ключу (`wynd_android_debug_cert.pem` из `keys/wynd-debug.keystore`, им
+ * подписаны debug-оболочки живых прогонов). Файлы обновляются вместе с
+ * ключами.
  */
-class TrustedCaller(private val pinnedCertificate: ByteArray) {
+class TrustedCaller(private val pinnedCertificates: List<ByteArray>) {
 
     /**
      * True, когда [callingPackage] — пакет Wynd с подписью Wynd.
@@ -29,26 +31,30 @@ class TrustedCaller(private val pinnedCertificate: ByteArray) {
     fun isTrusted(callingPackage: String?, signatureOf: (String) -> Array<ByteArray>?): Boolean {
         if (callingPackage !in WYND_PACKAGES) return false
         val signatures = signatureOf(callingPackage ?: return false) ?: return false
-        return signatures.any { MessageDigest.isEqual(pinnedCertificate, it) }
+        return signatures.any { signature ->
+            pinnedCertificates.any { MessageDigest.isEqual(it, signature) }
+        }
     }
 
     companion object {
         /** Release и debug-оболочка Wynd (суффикс `.debug`). */
         val WYND_PACKAGES = setOf("mixeme.wynd", "mixeme.wynd.debug")
 
-        @Volatile
-        private var cached: ByteArray? = null
+        private val CERT_RESOURCES = listOf(R.raw.wynd_android_cert, R.raw.wynd_android_debug_cert)
 
-        /** DER-байты публичного сертификата Wynd Android; читается один раз. */
-        fun pinnedCertificate(context: Context): ByteArray {
+        @Volatile
+        private var cached: List<ByteArray>? = null
+
+        /** DER-байты публичных сертификатов Wynd Android; читаются один раз. */
+        fun pinnedCertificates(context: Context): List<ByteArray> {
             cached?.let { return it }
             synchronized(this) {
                 cached?.let { return it }
-                context.resources.openRawResource(R.raw.wynd_android_cert).use { stream ->
-                    val encoded = decode(stream)
-                    cached = encoded
-                    return encoded
+                val decoded = CERT_RESOURCES.map { resource ->
+                    context.resources.openRawResource(resource).use { stream -> decode(stream) }
                 }
+                cached = decoded
+                return decoded
             }
         }
 

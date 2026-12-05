@@ -69,7 +69,7 @@ class ServerConfirmActivity : AppCompatActivity() {
         // getCallingPackage(): её ставит система по UID вызывающего, extra
         // подделать нельзя.
         val callingPackage = callingPackage
-        val trusted = TrustedCaller(TrustedCaller.pinnedCertificate(this))
+        val trusted = TrustedCaller(TrustedCaller.pinnedCertificates(this))
             .isTrusted(callingPackage, ::packageSignatures)
         if (trusted) {
             applyTrusted(address, activate, callingPackage)
