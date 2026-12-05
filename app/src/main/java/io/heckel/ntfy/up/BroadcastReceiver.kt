@@ -10,6 +10,8 @@ import io.heckel.ntfy.R
 import io.heckel.ntfy.app.Application
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.db.Subscription
+import io.heckel.ntfy.servers.ServerBindings
+import io.heckel.ntfy.servers.registrationBaseUrl
 import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.util.*
 import kotlinx.coroutines.Dispatchers
@@ -74,7 +76,14 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
                 }
 
                 // Add subscription
-                val baseUrl = repository.getDefaultBaseUrl() ?: appBaseUrlOrNull(context)
+                // Персональный сервер instance (Wynd передаёт push_server входа)
+                // важнее адреса доставщика по умолчанию: у каждого входа может
+                // быть свой push-сервер (многосерверность, 05.12.2026).
+                val baseUrl = registrationBaseUrl(
+                    bound = ServerBindings.from(context).forToken(connectorToken),
+                    default = repository.getDefaultBaseUrl(),
+                    fallback = appBaseUrlOrNull(context)
+                )
                 if (baseUrl == null) {
                     Log.w(TAG, "No default server for UnifiedPush registration")
                     distributor.sendRegistrationFailed(appId, connectorToken, FailedReason.INTERNAL_ERROR)
