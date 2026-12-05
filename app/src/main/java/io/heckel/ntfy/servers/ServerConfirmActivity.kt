@@ -1,12 +1,15 @@
 package io.heckel.ntfy.servers
 
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.IntentCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.MaterialToolbar
@@ -25,6 +28,9 @@ import kotlinx.coroutines.launch
  * Any app can start this screen, but nothing changes until the user taps the
  * button: the address is checked here again and either stored as a known
  * server or activated.
+ *
+ * Исключение — этап B (план 76): вызов из Wynd (пакет и подпись,
+ * [TrustedCaller]) применяется сразу, без экрана.
  *
  * ACTIVATE belongs to the app that opened the screen (multi-server model,
  * 04.12.2026): only that app's subscriptions move to the address, other apps
@@ -53,6 +59,23 @@ class ServerConfirmActivity : AppCompatActivity() {
             return
         }
 
+        val repository = Repository.getInstance(this)
+        knownServers = KnownServers.from(this)
+        switcher = ServerSwitcher.from(this, repository)
+        appSwitcher = SubscriptionSwitcher.from(this, repository)
+
+        // Этап B (план 76): вызов из Wynd — пакет и подпись — применяется без
+        // экрана подтверждения. Идентичность берётся только из
+        // getCallingPackage(): её ставит система по UID вызывающего, extra
+        // подделать нельзя.
+        val callingPackage = callingPackage
+        val trusted = TrustedCaller(TrustedCaller.pinnedCertificate(this))
+            .isTrusted(callingPackage, ::packageSignatures)
+        if (trusted) {
+            applyTrusted(address, activate, callingPackage)
+            return
+        }
+
         setContentView(R.layout.activity_server_confirm)
 
         val darkMode = isDarkThemeOn(this)
@@ -66,12 +89,15 @@ class ServerConfirmActivity : AppCompatActivity() {
         WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
             Colors.shouldUseLightStatusBar(false, darkMode)
 
-        val repository = Repository.getInstance(this)
-        knownServers = KnownServers.from(this)
-        switcher = ServerSwitcher.from(this, repository)
-        appSwitcher = SubscriptionSwitcher.from(this, repository)
         // Приложение, открывшее экран: его подписки и переводит ACTIVATE.
-        val caller = referrer?.host
+        // Системный callingPackage, затем сырой extra реферера — не
+        // getReferrer(): тот никогда не возвращает null — без extra он строит
+        // android-app://<свой пакет>, и «неизвестный вызывающий»
+        // (переключение всего доставщика) становился недостижимым, а ветка
+        // «уже активен» — мёртвой (реестр §38).
+        val referrerExtra = IntentCompat.getParcelableExtra(intent, Intent.EXTRA_REFERRER, Uri::class.java)
+            ?: intent.getStringExtra(Intent.EXTRA_REFERRER_NAME)?.let(Uri::parse)
+        val caller = callingPackage ?: referrerExtra?.host
 
         val headingView = findViewById<TextView>(R.id.server_confirm_heading)
         val addressView = findViewById<TextView>(R.id.server_confirm_address)
@@ -108,6 +134,40 @@ class ServerConfirmActivity : AppCompatActivity() {
             actionButton.setText(R.string.server_confirm_activate_button)
             actionButton.setOnClickListener { activate(address, null) }
         }
+    }
+
+    /**
+     * Доверенный вызов из Wynd: тот же итог, что у кнопок, без экрана и
+     * тостов. Wynd перечитывает состояние сам и объясняет результат своими
+     * подсказками; при частичном сбое подписки доделывает повтор.
+     */
+    private fun applyTrusted(address: String, activate: Boolean, caller: String?) {
+        val context = applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            if (!activate) {
+                knownServers.ensure(address)
+            } else if (caller != null) {
+                val result = appSwitcher.switch(address) { it.upAppId == caller }
+                if (!result.invalid && result.failed == 0) {
+                    knownServers.activate(address)
+                }
+            } else {
+                switcher.activate(address)
+            }
+            SubscriberServiceManager.refresh(context)
+            runOnUiThread { finishWithResult(address) }
+        }
+    }
+
+    /** Подписи пакета для проверки доверия; null, если пакета нет. */
+    private fun packageSignatures(pkg: String): Array<ByteArray>? = try {
+        @Suppress("DEPRECATION")
+        packageManager.getPackageInfo(pkg, PackageManager.GET_SIGNATURES)
+            .signatures
+            ?.map { it.toByteArray() }
+            ?.toTypedArray()
+    } catch (_: Exception) {
+        null
     }
 
     private fun ensure(address: String) {
