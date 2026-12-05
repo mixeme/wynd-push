@@ -84,6 +84,7 @@
                     android:text="@string/settings_notifications_muted_until_title" />
 
                 <TextView
+                    android:id="@+id/design_settings_mute_summary"
                     style="@style/WyndScreenSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -110,6 +111,7 @@
                     android:text="@string/settings_theme_title" />
 
                 <TextView
+                    android:id="@+id/design_settings_theme_summary"
                     style="@style/WyndScreenSummary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

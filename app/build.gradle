@@ -96,6 +96,17 @@ android {
     }
 }
 
+// «Что нового» и лицензия в настройках показывают те же файлы, что уходят
+// в выпуск: копируем их из корня репозитория в assets при сборке, чтобы не
+// держать вторую копию текста в исходниках.
+def wyndAssetsDir = layout.buildDirectory.dir("generated/wyndAssets")
+android.sourceSets.main.assets.srcDirs += files(wyndAssetsDir).files
+tasks.register("wyndAssets", Copy) {
+    from(rootProject.file("whatsnew.md"), rootProject.file("LICENSE"))
+    into(wyndAssetsDir)
+}
+tasks.named("preBuild").configure { dependsOn("wyndAssets") }
+
 // Disables GoogleServices tasks for the standard (non-Firebase) variant
 android.applicationVariants.all { variant ->
     def shouldProcessGoogleServices = variant.flavorName == "play"

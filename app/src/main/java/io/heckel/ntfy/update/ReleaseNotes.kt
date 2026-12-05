@@ -31,4 +31,27 @@ object ReleaseNotes {
         .replace(link, "$1 ($2)")
         .replace(bold, "$1")
         .replace(code, "$1")
+
+    private val versionHeading = Regex("(?m)^##\\s+(\\S+)\\s*$")
+
+    /**
+     * Раздел `## <version>` из whatsnew.md — заметки установленной версии
+     * для строки «Что нового» в настройках. Раздела с такой версией нет —
+     * пустая строка.
+     */
+    fun currentVersion(text: String, version: String): String {
+        var start = -1
+        var end = text.length
+        for (match in versionHeading.findAll(text)) {
+            if (start >= 0) {
+                end = match.range.first
+                break
+            }
+            if (match.groupValues[1] == version) {
+                start = match.range.last + 1
+            }
+        }
+        if (start < 0) return ""
+        return plain(text.substring(start, end)).trim()
+    }
 }

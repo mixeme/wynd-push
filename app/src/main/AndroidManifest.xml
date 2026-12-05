@@ -19,6 +19,14 @@
         <intent>
             <action android:name="org.unifiedpush.android.connector.RAISE_TO_FOREGROUND" />
         </intent>
+        <!-- Имена и значки приложений в списке «Приложения»: без этого на
+             Android 11+ пакеты клиентов для доставщика не видны. -->
+        <intent>
+            <action android:name="org.unifiedpush.android.connector.NEW_ENDPOINT" />
+        </intent>
+        <intent>
+            <action android:name="org.unifiedpush.android.connector.MESSAGE" />
+        </intent>
     </queries>
 
     <!-- Application -->
@@ -77,6 +85,25 @@
             <meta-data
                     android:name="android.support.PARENT_ACTIVITY"
                     android:value=".ui.MainActivity"/>
+        </activity>
+
+        <!-- Servers: known addresses, the default one and manual adding (redesign, 03.12.2026) -->
+        <activity
+                android:name=".ui.ServersActivity"
+                android:parentActivityName=".ui.MainActivity">
+            <meta-data
+                    android:name="android.support.PARENT_ACTIVITY"
+                    android:value=".ui.MainActivity"/>
+        </activity>
+
+        <!-- Manual server address (redesign, 04.12.2026) -->
+        <activity
+                android:name=".ui.AddServerActivity"
+                android:parentActivityName=".ui.ServersActivity"
+                android:windowSoftInputMode="adjustResize">
+            <meta-data
+                    android:name="android.support.PARENT_ACTIVITY"
+                    android:value=".ui.ServersActivity"/>
         </activity>
 
         <!-- Wynd confirmation screen: another app may open it, the user decides. -->

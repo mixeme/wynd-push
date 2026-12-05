@@ -1,147 +1,109 @@
 package io.heckel.ntfy.ui
 
 import android.Manifest
-import android.animation.Animator
-import android.animation.AnimatorListenerAdapter
-import android.app.AlarmManager
-import android.app.AlertDialog
 import android.content.ActivityNotFoundException
-import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.ConnectivityManager
-import android.net.Network
+import android.graphics.Color
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM
-import android.text.method.LinkMovementMethod
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import android.widget.Button
+import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.AttrRes
+import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.appcompat.view.ActionMode
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.content.res.ResourcesCompat
-import androidx.core.text.HtmlCompat
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import androidx.core.view.updatePadding
-import androidx.core.view.isVisible
+import androidx.core.content.FileProvider
+import androidx.core.net.toUri
+import androidx.core.view.get
+import androidx.core.view.size
 import androidx.lifecycle.lifecycleScope
-import androidx.recyclerview.widget.RecyclerView
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import com.google.android.material.appbar.AppBarLayout
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.material.floatingactionbutton.FloatingActionButton
 import io.heckel.ntfy.BuildConfig
 import io.heckel.ntfy.R
 import io.heckel.ntfy.app.Application
-import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.db.Subscription
 import io.heckel.ntfy.firebase.FirebaseMessenger
 import io.heckel.ntfy.msg.ApiService
-import io.heckel.ntfy.msg.DownloadManager
-import io.heckel.ntfy.msg.DownloadType
 import io.heckel.ntfy.msg.NotificationDispatcher
-import io.heckel.ntfy.msg.Poller
+import io.heckel.ntfy.servers.KnownServers
+import io.heckel.ntfy.servers.SubscriptionSwitcher
 import io.heckel.ntfy.service.SubscriberService
 import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.update.UpdateStore
 import io.heckel.ntfy.util.Log
 import io.heckel.ntfy.util.SUBSCRIPTION_ICONS
 import io.heckel.ntfy.util.appBaseUrlOrNull
-import io.heckel.ntfy.util.dangerButton
-import io.heckel.ntfy.util.displayName
-import io.heckel.ntfy.util.formatDateShort
 import io.heckel.ntfy.util.isDarkThemeOn
 import io.heckel.ntfy.util.isIgnoringBatteryOptimizations
-import io.heckel.ntfy.util.isNetworkAvailable
 import io.heckel.ntfy.util.maybeSplitTopicUrl
-import io.heckel.ntfy.util.randomSubscriptionId
 import io.heckel.ntfy.util.shortUrl
-import io.heckel.ntfy.util.topicShortUrl
 import io.heckel.ntfy.work.DeleteWorker
 import io.heckel.ntfy.work.PollWorker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
-import java.util.Date
 import java.util.concurrent.TimeUnit
-import androidx.core.content.FileProvider
-import androidx.core.view.size
-import androidx.core.view.get
-import androidx.core.net.toUri
 
-class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, NotificationFragment.NotificationSettingsListener {
+/**
+ * Главный экран «Приложения» (редизайн 03.12.2026).
+ *
+ * Доставщик показывает, какие приложения получают уведомления через Wynd Push
+ * и через какой сервер. Тем, сообщений и ручных подписок здесь нет: приложение
+ * подключается само, когда в нём включают уведомления, а сервер приходит от
+ * Wynd или добавляется вручную на экране «Серверы».
+ */
+class MainActivity : AppCompatActivity() {
     private val viewModel by viewModels<SubscriptionsViewModel> {
         SubscriptionsViewModelFactory((application as Application).repository)
     }
     private val repository by lazy { (application as Application).repository }
-    private val api by lazy { ApiService(this) }
-    private val poller by lazy { Poller(api, repository) }
     private val messenger = FirebaseMessenger()
 
     // UI elements
-    private lateinit var menu: Menu
-    private lateinit var mainList: RecyclerView
-    private lateinit var mainListContainer: SwipeRefreshLayout
-    private lateinit var adapter: MainAdapter
-    private lateinit var fab: FloatingActionButton
+    private lateinit var serverLabel: TextView
+    private lateinit var serverAddress: TextView
+    private lateinit var appsList: LinearLayout
+    private lateinit var appsEmpty: View
+    private lateinit var appsFooter: View
+    private lateinit var problemBanner: View
+    private lateinit var updateBanner: View
 
     // Other stuff
-    private var networkCallback: ConnectivityManager.NetworkCallback? = null
+    private lateinit var knownServers: KnownServers
+    private val switcher by lazy { SubscriptionSwitcher.from(this, repository) }
     private var workManager: WorkManager? = null // Context-dependent
     private var dispatcher: NotificationDispatcher? = null // Context-dependent
     private var appBaseUrl: String? = null // Context-dependent
 
-    // Action mode stuff
-    private var actionMode: ActionMode? = null
-    private val actionModeCallback = object : ActionMode.Callback {
-        override fun onCreateActionMode(mode: ActionMode?, menu: Menu?): Boolean {
-            actionMode = mode
-            if (mode != null) {
-                mode.menuInflater.inflate(R.menu.menu_main_action_mode, menu)
-                mode.title = "1" // One item selected
-            }
-            return true
-        }
-
-        override fun onPrepareActionMode(mode: ActionMode?, menu: Menu?) = false
-
-        override fun onActionItemClicked(mode: ActionMode?, item: MenuItem): Boolean {
-            return when (item.itemId) {
-                R.id.main_action_mode_delete -> {
-                    onMultiDeleteClick()
-                    true
-                }
-                else -> false
-            }
-        }
-
-        override fun onDestroyActionMode(mode: ActionMode?) {
-            endActionModeAndRedraw()
-        }
+    /** Приложение в списке: пакет и его подписки UnifiedPush. */
+    private class AppGroup(val appId: String, val subscriptions: List<Subscription>) {
+        val servers: List<String> get() = subscriptions.map { it.baseUrl }.distinct()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        setContentView(R.layout.screen_apps)
 
         Log.init(this) // Init logs in all entry points
         Log.d(TAG, "Create $this")
@@ -150,93 +112,61 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
         workManager = WorkManager.getInstance(this)
         dispatcher = NotificationDispatcher(this, repository)
         appBaseUrl = appBaseUrlOrNull(this)
+        knownServers = KnownServers.from(this)
 
         // Action bar
-        val toolbarLayout = findViewById<AppBarLayout>(R.id.app_bar_drawer)
         val dynamicColors = repository.getDynamicColorsEnabled()
         val darkMode = isDarkThemeOn(this)
-        val statusBarColor = Colors.statusBarNormal(this, dynamicColors, darkMode)
         val toolbarTextColor = Colors.toolbarTextColor(this, dynamicColors, darkMode)
-        toolbarLayout.setBackgroundColor(statusBarColor)
-        
-        val toolbar = toolbarLayout.findViewById<com.google.android.material.appbar.MaterialToolbar>(R.id.toolbar)
+        val toolbar = findViewById<MaterialToolbar>(R.id.design_apps_toolbar)
         toolbar.setTitleTextColor(toolbarTextColor)
-        toolbar.setNavigationIconTint(toolbarTextColor)
         toolbar.overflowIcon?.setTint(toolbarTextColor)
         setSupportActionBar(toolbar)
-        title = getString(R.string.main_action_bar_title)
-        
-        // Set system status bar appearance
-        WindowInsetsControllerCompat(window, window.decorView).isAppearanceLightStatusBars =
-            Colors.shouldUseLightStatusBar(dynamicColors, darkMode)
+        title = getString(R.string.main_apps_title)
 
-        // Floating action button ("+")
-        fab = findViewById(R.id.fab)
-        fab.setOnClickListener {
-            onSubscribeButtonClick()
-        }
-        
-        // Add bottom padding to FAB to account for navigation bar
-        ViewCompat.setOnApplyWindowInsetsListener(fab) { view, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            val layoutParams = view.layoutParams as androidx.constraintlayout.widget.ConstraintLayout.LayoutParams
-            layoutParams.bottomMargin = systemBars.bottom
-            view.layoutParams = layoutParams
-            insets
+        // Set system bars appearance
+        WyndBars.apply(this)
+
+        // Строка сервера по умолчанию ведёт в «Серверы»
+        serverLabel = findViewById(R.id.design_apps_server_label)
+        serverAddress = findViewById(R.id.design_apps_server_address)
+        findViewById<View>(R.id.design_apps_server_card).setOnClickListener {
+            startActivity(Intent(this, ServersActivity::class.java))
         }
 
-        // Swipe to refresh
-        mainListContainer = findViewById(R.id.main_subscriptions_list_container)
-        mainListContainer.setOnRefreshListener { refreshAllSubscriptions() }
-        mainListContainer.setColorSchemeColors(Colors.swipeToRefreshColor(this))
+        appsList = findViewById(R.id.design_apps_list)
+        appsEmpty = findViewById(R.id.design_apps_empty)
+        appsFooter = findViewById(R.id.design_apps_footer)
+
+        // Баннер проблемы доставки: «Закрыть» прячет до завтра, «Проверить»
+        // открывает настройки приложения — там разрешение и батарея.
+        problemBanner = findViewById(R.id.design_apps_problem)
+        findViewById<View>(R.id.design_apps_problem_close).setOnClickListener {
+            problemBanner.visibility = View.GONE
+            repository.setBatteryOptimizationsRemindTime(System.currentTimeMillis() + ONE_DAY_MILLIS)
+        }
+        findViewById<View>(R.id.design_apps_problem_check).setOnClickListener {
+            problemBanner.visibility = View.GONE
+            openAppSettings()
+        }
+
+        // Баннер обновления (GitHub build only; visibility is toggled in onResume)
+        updateBanner = findViewById(R.id.design_apps_update)
+        findViewById<View>(R.id.design_apps_update_later).setOnClickListener { updateBanner.visibility = View.GONE }
+        findViewById<View>(R.id.design_apps_update_now).setOnClickListener {
+            startActivity(Intent(this, UpdateActivity::class.java))
+        }
 
         // Update main list based on viewModel (& its datasource/livedata)
-        val noEntries: View = findViewById(R.id.main_no_subscriptions)
-        val onSubscriptionClick = { s: Subscription -> onSubscriptionItemClick(s) }
-        val onSubscriptionLongClick = { s: Subscription -> onSubscriptionItemLongClick(s) }
-
-        mainList = findViewById(R.id.main_subscriptions_list)
-        adapter = MainAdapter(
-            repository,
-            onSubscriptionClick,
-            onSubscriptionLongClick,
-            ResourcesCompat.getDrawable(resources, R.drawable.ic_circle, theme)!!.apply {
-                setTint(ContextCompat.getColor(this@MainActivity, R.color.unread))
-            },
-            Colors.onPrimary(this)
-        )
-        mainList.adapter = adapter
-        
-        // Apply window insets to ensure content is not covered by navigation bar
-        mainList.clipToPadding = false
-        ViewCompat.setOnApplyWindowInsetsListener(mainList) { v, insets ->
-            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.updatePadding(bottom = systemBars.bottom)
-            insets
-        }
-
         viewModel.list().observe(this) {
             it?.let { subscriptions ->
-                // Update main list
-                adapter.submitList(subscriptions as MutableList<Subscription>)
-                if (it.isEmpty()) {
-                    mainListContainer.visibility = View.GONE
-                    noEntries.visibility = View.VISIBLE
-                } else {
-                    mainListContainer.visibility = View.VISIBLE
-                    noEntries.visibility = View.GONE
-                }
+                showApps(subscriptions)
 
                 // Add scrub terms to log (in case it gets exported)
                 subscriptions.forEach { s ->
                     Log.addScrubTerm(shortUrl(s.baseUrl), Log.TermType.Domain)
                     Log.addScrubTerm(s.topic)
                 }
-
-                // Update battery banner + WebSocket banner + websocket reconnect banner
-                showHideBatteryBanner(subscriptions)
-                showHideWebSocketBanner(subscriptions)
-                showHideWebSocketReconnectBanner()
             }
         }
 
@@ -255,7 +185,7 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
         repository.getLastShareTopics().forEach { topicUrl ->
             maybeSplitTopicUrl(topicUrl)?.let {
                 Log.addScrubTerm(shortUrl(it.first), Log.TermType.Domain)
-                Log.addScrubTerm(shortUrl(it.second), Log.TermType.Term)
+                Log.addScrubTerm(it.second, Log.TermType.Term)
             }
         }
 
@@ -263,120 +193,6 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
         viewModel.listIdsWithInstantStatus().observe(this) {
             SubscriberServiceManager.refresh(this)
         }
-
-        // Observe connection details and update menu item visibility
-        repository.getConnectionDetailsLiveData().observe(this) { details ->
-            showHideConnectionErrorMenuItem(details)
-        }
-
-        // Battery banner
-        val batteryBanner = findViewById<View>(R.id.main_banner_battery) // Banner visibility is toggled in onResume()
-        val dontAskAgainButton = findViewById<Button>(R.id.main_banner_battery_dontaskagain)
-        val askLaterButton = findViewById<Button>(R.id.main_banner_battery_ask_later)
-        val fixNowButton = findViewById<Button>(R.id.main_banner_battery_fix_now)
-        dontAskAgainButton.setOnClickListener {
-            batteryBanner.visibility = View.GONE
-            repository.setBatteryOptimizationsRemindTime(Repository.BATTERY_OPTIMIZATIONS_REMIND_TIME_NEVER)
-        }
-        askLaterButton.setOnClickListener {
-            batteryBanner.visibility = View.GONE
-            repository.setBatteryOptimizationsRemindTime(System.currentTimeMillis() + ONE_DAY_MILLIS)
-        }
-        fixNowButton.setOnClickListener {
-            try {
-                Log.d(TAG, "package:$packageName".toUri().toString())
-                startActivity(
-                    Intent(
-                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        "package:$packageName".toUri()
-                    )
-                )
-            } catch (_: ActivityNotFoundException) {
-                try {
-                    startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-                } catch (_: ActivityNotFoundException) {
-                    startActivity(Intent(Settings.ACTION_SETTINGS))
-                }
-            }
-            // Hide, at least for now
-            val batteryBanner = findViewById<View>(R.id.main_banner_battery)
-            batteryBanner.visibility = View.GONE
-        }
-
-        // WebSocket banner
-        val wsBanner = findViewById<View>(R.id.main_banner_websocket) // Banner visibility is toggled in onResume()
-        val wsText = findViewById<TextView>(R.id.main_banner_websocket_text)
-        val wsDismissButton = findViewById<Button>(R.id.main_banner_websocket_dontaskagain)
-        val wsRemindButton = findViewById<Button>(R.id.main_banner_websocket_remind_later)
-        val wsEnableButton = findViewById<Button>(R.id.main_banner_websocket_enable)
-        wsText.movementMethod = LinkMovementMethod.getInstance() // Make links clickable
-        wsDismissButton.setOnClickListener {
-            wsBanner.visibility = View.GONE
-            repository.setWebSocketRemindTime(Repository.WEBSOCKET_REMIND_TIME_NEVER)
-        }
-        wsRemindButton.setOnClickListener {
-            wsBanner.visibility = View.GONE
-            repository.setWebSocketRemindTime(System.currentTimeMillis() + ONE_DAY_MILLIS)
-        }
-        wsEnableButton.setOnClickListener {
-            repository.setConnectionProtocol(Repository.CONNECTION_PROTOCOL_WS)
-            SubscriberServiceManager(this).refresh()
-            wsBanner.visibility = View.GONE
-
-            // Maybe show WebSocketReconnectBanner
-            viewModel.list().observe(this) {
-                it?.let { subscriptions ->
-                    showHideWebSocketReconnectBanner()
-                }
-            }
-        }
-
-        // WebSocket Reconnect banner
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val wsReconnectBanner = findViewById<View>(R.id.main_banner_websocket_reconnect)
-            val wsReconnectText = findViewById<TextView>(R.id.main_banner_websocket_reconnect_text)
-            val wsReconnectDismissButton = findViewById<Button>(R.id.main_banner_websocket_reconnect_dontaskagain)
-            val wsReconnectRemindButton = findViewById<Button>(R.id.main_banner_websocket_reconnect_remind_later)
-            val wsReconnectEnableButton = findViewById<Button>(R.id.main_banner_websocket_reconnect_enable)
-            wsReconnectText.movementMethod = LinkMovementMethod.getInstance() // Make links clickable
-            wsReconnectDismissButton.setOnClickListener {
-                wsReconnectBanner.visibility = View.GONE
-                repository.setWebSocketReconnectRemindTime(Repository.WEBSOCKET_RECONNECT_REMIND_TIME_NEVER)
-            }
-            wsReconnectRemindButton.setOnClickListener {
-                wsReconnectBanner.visibility = View.GONE
-                repository.setWebSocketReconnectRemindTime(System.currentTimeMillis() + ONE_DAY_MILLIS)
-            }
-            wsReconnectEnableButton.setOnClickListener {
-                startActivity(Intent(ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
-            }
-        }
-
-        // Update banner (GitHub build only; visibility is toggled in onResume)
-        val updateBanner = findViewById<View>(R.id.main_banner_update)
-        val updateLater = findViewById<Button>(R.id.main_banner_update_later)
-        val updateNow = findViewById<Button>(R.id.main_banner_update_now)
-        updateLater.setOnClickListener { updateBanner.visibility = View.GONE }
-        updateNow.setOnClickListener {
-            startActivity(Intent(this, UpdateActivity::class.java))
-        }
-
-        // Network state banner
-        showHideNoNetworkBanner()
-        val connectivityManager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
-        networkCallback = object : ConnectivityManager.NetworkCallback() {
-            override fun onAvailable(network: Network) {
-                runOnUiThread { showHideNoNetworkBanner() }
-            }
-            override fun onLost(network: Network) {
-                runOnUiThread { showHideNoNetworkBanner() }
-            }
-        }
-        connectivityManager.registerDefaultNetworkCallback(networkCallback!!)
-
-        // Hide links that lead to payments, see https://github.com/binwiederhier/ntfy/issues/1463
-        val howToLink = findViewById<TextView>(R.id.main_how_to_link)
-        howToLink.isVisible = BuildConfig.PAYMENT_LINKS_AVAILABLE
 
         // Create notification channels right away, so we can configure them immediately after installing the app
         dispatcher?.init()
@@ -410,84 +226,245 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
 
     override fun onResume() {
         super.onResume()
-        showHideNotificationMenuItems()
-        showHideConnectionErrorMenuItem(repository.getConnectionDetails())
-        showHideNoNetworkBanner()
         showHideUpdateBanner()
-        redrawList()
+        showHideProblemBanner()
+        // Сервер по умолчанию могли сменить на экране «Серверы», а список
+        // подписок при этом не меняется.
+        bindServerCard()
+        checkSubscriptionsMuted()
     }
 
     private fun showHideUpdateBanner() {
-        val banner = findViewById<View>(R.id.main_banner_update)
         val release = if (BuildConfig.FLAVOR == "standard") UpdateStore(this).available() else null
         if (release == null) {
-            banner.visibility = View.GONE
+            updateBanner.visibility = View.GONE
             return
         }
-        findViewById<TextView>(R.id.main_banner_update_text).text =
+        findViewById<TextView>(R.id.design_apps_update_text).text =
             getString(R.string.main_banner_update_text, release.version)
-        banner.visibility = View.VISIBLE
+        updateBanner.visibility = View.VISIBLE
     }
 
-    private fun showHideBatteryBanner(subscriptions: List<Subscription>) {
-        val hasInstantSubscriptions = subscriptions.count { it.instant } > 0
-        val batteryRemindTimeReached = repository.getBatteryOptimizationsRemindTime() < System.currentTimeMillis()
-        val ignoringOptimizations = isIgnoringBatteryOptimizations(this@MainActivity)
-        val showBanner = batteryRemindTimeReached && !ignoringOptimizations
-        val batteryBanner = findViewById<View>(R.id.main_banner_battery)
-        batteryBanner.visibility = if (showBanner) View.VISIBLE else View.GONE
-        Log.d(TAG, "Battery: ignoring optimizations = $ignoringOptimizations (we want this to be true); instant subscriptions = $hasInstantSubscriptions; remind time reached = $batteryRemindTimeReached; banner = $showBanner")
+    /**
+     * Баннер проблемы доставки: уведомления могут не приходить, пока не дано
+     * разрешение на уведомления или включена оптимизация батареи. «Закрыть»
+     * не напоминает до следующего дня.
+     */
+    private fun showHideProblemBanner() {
+        val remindTimeReached = repository.getBatteryOptimizationsRemindTime() < System.currentTimeMillis()
+        val ignoringOptimizations = isIgnoringBatteryOptimizations(this)
+        val notificationsDenied = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_DENIED
+        val show = remindTimeReached && (!ignoringOptimizations || notificationsDenied)
+        Log.d(TAG, "Delivery problem: ignoring optimizations = $ignoringOptimizations (we want this to be true); notifications denied = $notificationsDenied; remind time reached = $remindTimeReached; banner = $show")
+        problemBanner.visibility = if (show) View.VISIBLE else View.GONE
     }
 
-    private fun showHideWebSocketBanner(subscriptions: List<Subscription>) {
-        val hasSelfHostedSubscriptions = subscriptions.count { it.baseUrl != appBaseUrl } > 0
-        val usingWebSockets = repository.getConnectionProtocol() == Repository.CONNECTION_PROTOCOL_WS
-        val wsRemindTimeReached = repository.getWebSocketRemindTime() < System.currentTimeMillis()
-        val showBanner = hasSelfHostedSubscriptions && wsRemindTimeReached && !usingWebSockets
-        val wsBanner = findViewById<View>(R.id.main_banner_websocket)
-        if (showBanner) {
-            wsBanner.visibility = View.VISIBLE
-            if (!BuildConfig.PAYMENT_LINKS_AVAILABLE) {
-                // Hide links that lead to payments, see https://github.com/binwiederhier/ntfy/issues/1463
-                // This is a big fat hack, but I have to release this quickly ...
-                val wsBannerMainText = findViewById<TextView>(R.id.main_banner_websocket_text)
-                val raw = getString(R.string.main_banner_websocket_text)
-                val unlinked = raw.replace(Regex("</?a[^>]*>"), "")
-                wsBannerMainText.text = HtmlCompat.fromHtml(unlinked, HtmlCompat.FROM_HTML_MODE_LEGACY)
-            }
-        } else {
-            wsBanner.visibility = View.GONE
-        }
-    }
-
-    private fun showHideWebSocketReconnectBanner() {
-        val wsReconnectBanner = findViewById<View>(R.id.main_banner_websocket_reconnect)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val usingWebSockets = repository.getConnectionProtocol() == Repository.CONNECTION_PROTOCOL_WS
-            val wsReconnectRemindTimeReached = repository.getWebSocketReconnectRemindTime() < System.currentTimeMillis()
-            val canScheduleExactAlarms = (getSystemService(ALARM_SERVICE) as AlarmManager).canScheduleExactAlarms()
-            val showBanner = wsReconnectRemindTimeReached && usingWebSockets && !canScheduleExactAlarms
-            Log.d(TAG, "wsReconnectRemindTimeReached: ${wsReconnectRemindTimeReached}, usingWebSockets: ${usingWebSockets}, canScheduleExactAlarms: ${canScheduleExactAlarms}")
-            wsReconnectBanner.visibility = if (showBanner) View.VISIBLE else View.GONE
-        } else {
-            wsReconnectBanner.visibility = View.GONE
-        }
-    }
-
-    private fun showHideNoNetworkBanner() {
-        val banner = findViewById<View>(R.id.main_banner_no_network)
-        banner.visibility = if (isNetworkAvailable(this)) View.GONE else View.VISIBLE
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
+    /** Настройки приложения: разрешение на уведомления и оптимизация батареи. */
+    private fun openAppSettings() {
         try {
-            val connectivityManager = getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
-            networkCallback?.let { connectivityManager.unregisterNetworkCallback(it) }
-        } catch (e: Exception) {
-            Log.w(TAG, "Failed to unregister network callback: ${e.message}", e)
+            startActivity(
+                Intent(
+                    Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    "package:$packageName".toUri()
+                )
+            )
+        } catch (_: ActivityNotFoundException) {
+            startActivity(Intent(Settings.ACTION_SETTINGS))
         }
-        networkCallback = null
+    }
+
+    private fun checkSubscriptionsMuted(delayMillis: Long = 0L) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            delay(delayMillis) // Just to be sure we've initialized all the things, we wait a bit ...
+            Log.d(TAG, "Checking global and subscription-specific 'muted until' timestamp")
+
+            // Check global
+            val changed = repository.checkGlobalMutedUntil()
+            if (changed) {
+                Log.d(TAG, "Global muted until timestamp expired; updating prefs")
+            }
+
+            // Check subscriptions
+            repository.getSubscriptions().forEach { subscription ->
+                val mutedUntilExpired = subscription.mutedUntil > 1L && System.currentTimeMillis()/1000 > subscription.mutedUntil
+                if (mutedUntilExpired) {
+                    Log.d(TAG, "Subscription ${subscription.id}: Muted until timestamp expired, updating subscription")
+                    repository.updateSubscription(subscription.copy(mutedUntil = 0L))
+                }
+            }
+        }
+    }
+
+    /** Список приложений: по строке на пакет; во второй строке — сервер и число подписок. */
+    private fun showApps(subscriptions: List<Subscription>) {
+        val apps = subscriptions
+            .filter { it.upAppId != null }
+            .groupBy { it.upAppId!! }
+            .map { (appId, list) -> AppGroup(appId, list) }
+
+        appsList.removeAllViews()
+        apps.forEach { app -> appsList.addView(appRow(app)) }
+
+        val hasApps = apps.isNotEmpty()
+        appsList.visibility = if (hasApps) View.VISIBLE else View.GONE
+        appsEmpty.visibility = if (hasApps) View.GONE else View.VISIBLE
+        // В пустом состоянии два блока текста: отдельный футер повторил бы второй.
+        appsFooter.visibility = if (hasApps) View.VISIBLE else View.GONE
+        bindServerCard()
+    }
+
+    /** Строка сервера: адрес по умолчанию или приглашение выбрать. */
+    private fun bindServerCard() {
+        val address = knownServers.active()
+        if (address == null) {
+            serverLabel.text = getString(R.string.main_server_not_set)
+            serverAddress.text = getString(R.string.main_server_choose)
+            serverAddress.setTextColor(
+                MaterialColors.getColor(serverAddress, R.attr.colorPrimary, Color.BLACK)
+            )
+        } else {
+            serverLabel.text = getString(R.string.main_server_default_label)
+            serverAddress.text = shortUrl(address)
+            // Цвет задаём в обоих состояниях: строка «Выбрать» терракотовая,
+            // и без явного сброса адрес унаследовал бы её.
+            serverAddress.setTextColor(
+                MaterialColors.getColor(serverAddress, R.attr.colorOnSurface, Color.BLACK)
+            )
+        }
+    }
+
+    private fun appRow(app: AppGroup): View {
+        val row = layoutInflater.inflate(R.layout.item_app, appsList, false)
+        val icon = row.findViewById<ImageView>(R.id.design_app_icon)
+        appIcon(app.appId)?.let { drawable ->
+            // Значок пакета — своим цветом (без тони), в круге-подложке, как
+            // на принятых кадрах; поле меньше, чем у общего значка.
+            icon.imageTintList = null
+            val padding = (ICON_PADDING_DP * resources.displayMetrics.density).toInt()
+            icon.setPadding(padding, padding, padding, padding)
+            icon.setImageDrawable(drawable)
+        }
+        row.findViewById<TextView>(R.id.design_app_name).text = appLabel(app.appId)
+        row.findViewById<TextView>(R.id.design_app_detail).text = appDetail(app)
+        row.setOnClickListener { showAppSheet(app) }
+        return row
+    }
+
+    /** «push.wynd.mixfed.ru · 1 подписка» — серверы приложения и число подписок. */
+    private fun appDetail(app: AppGroup): String {
+        val count = app.subscriptions.size
+        val countText = resources.getQuantityString(R.plurals.apps_subscriptions, count, count)
+        val servers = app.servers.joinToString(", ") { shortUrl(it) }
+        return getString(R.string.apps_item_detail, servers, countText)
+    }
+
+    private fun appLabel(appId: String): String = try {
+        packageManager.getApplicationInfo(appId, 0).loadLabel(packageManager).toString().ifBlank { appId }
+    } catch (_: Exception) {
+        appId
+    }
+
+    private fun appIcon(appId: String): Drawable? = try {
+        packageManager.getApplicationIcon(appId)
+    } catch (_: Exception) {
+        null
+    }
+
+    /**
+     * Лист действий приложения: «Сменить сервер» с текущим адресом в подписи
+     * и «Удалить из Wynd Push». Выбор сервера открывается вторым листом.
+     */
+    private fun showAppSheet(app: AppGroup) {
+        val sheet = BottomSheetDialog(this, R.style.ThemeOverlay_Wynd_BottomSheetDialog)
+        val content = layoutInflater.inflate(R.layout.app_action_sheet, null)
+        content.findViewById<TextView>(R.id.app_sheet_title).text = appLabel(app.appId)
+        content.findViewById<TextView>(R.id.app_sheet_current_server).text =
+            getString(R.string.app_sheet_current, app.servers.joinToString(", ") { shortUrl(it) })
+        content.findViewById<View>(R.id.app_sheet_change_server).setOnClickListener {
+            sheet.dismiss()
+            showServerPicker(app)
+        }
+        content.findViewById<View>(R.id.app_sheet_delete).setOnClickListener {
+            sheet.dismiss()
+            confirmAppDelete(app)
+        }
+        content.findViewById<View>(R.id.app_sheet_cancel).setOnClickListener { sheet.dismiss() }
+        sheet.setContentView(content)
+        sheet.show()
+    }
+
+    /**
+     * Второй лист: выбор сервера для приложения. Текущий отмечен галочкой;
+     * выбор переводит подписки этого приложения на новый адрес (вариант B,
+     * решение владельца 04.12.2026). Остальные приложения не меняются.
+     */
+    private fun showServerPicker(app: AppGroup) {
+        val sheet = BottomSheetDialog(this, R.style.ThemeOverlay_Wynd_BottomSheetDialog)
+        val content = layoutInflater.inflate(R.layout.server_pick_sheet, null)
+        content.findViewById<TextView>(R.id.server_pick_title).text =
+            getString(R.string.app_server_sheet_title, appLabel(app.appId))
+        val list = content.findViewById<LinearLayout>(R.id.server_pick_list)
+        val current = app.servers
+        (knownServers.list() + current).distinct().forEach { address ->
+            val row = layoutInflater.inflate(R.layout.item_server, list, false)
+            row.findViewById<TextView>(R.id.design_server_address).text = shortUrl(address)
+            row.findViewById<View>(R.id.design_server_status).visibility = View.GONE
+            val isCurrent = address in current
+            setIcon(
+                row.findViewById(R.id.design_server_icon),
+                if (isCurrent) R.drawable.ic_wynd_check else R.drawable.ic_wynd_server,
+                if (isCurrent) R.attr.colorPrimary else R.attr.colorOnSurfaceVariant
+            )
+            row.setOnClickListener {
+                sheet.dismiss()
+                if (!isCurrent) switchAppServer(app, address)
+            }
+            list.addView(row)
+        }
+        content.findViewById<View>(R.id.server_pick_cancel).setOnClickListener { sheet.dismiss() }
+        sheet.setContentView(content)
+        sheet.show()
+    }
+
+    private fun switchAppServer(app: AppGroup, address: String) {
+        lifecycleScope.launch(Dispatchers.IO) {
+            val result = switcher.switch(address) { it.upAppId == app.appId }
+            runOnUiThread {
+                when {
+                    result.invalid -> toast(R.string.server_confirm_invalid)
+                    result.failed > 0 -> toast(R.string.server_confirm_partial)
+                }
+            }
+        }
+    }
+
+    /**
+     * Удаление приложения из Wynd Push снимает его подписки: уведомления
+     * перестают приходить, само приложение остаётся на телефоне и может
+     * подключиться снова.
+     */
+    private fun confirmAppDelete(app: AppGroup) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.app_delete_title)
+            .setMessage(getString(R.string.app_delete_message, appLabel(app.appId)))
+            .setPositiveButton(R.string.server_list_delete) { _, _ ->
+                app.subscriptions.forEach { viewModel.remove(this, it.id) }
+            }
+            .setNegativeButton(R.string.server_confirm_cancel, null)
+            .show()
+    }
+
+    private fun toast(message: Int) {
+        Toast.makeText(this, getString(message), Toast.LENGTH_LONG).show()
+    }
+
+    /** Wynd line icon (24 px, stroke 1.6) tinted with a theme color attribute. */
+    private fun setIcon(view: View, @DrawableRes res: Int, @AttrRes colorAttr: Int) {
+        val image = view as ImageView
+        val drawable = AppCompatResources.getDrawable(view.context, res)?.mutate() ?: return
+        drawable.setTint(MaterialColors.getColor(view, colorAttr, Color.BLACK))
+        image.setImageDrawable(drawable)
     }
 
     private fun schedulePeriodicPollWorker() {
@@ -549,379 +526,24 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.menu_main_action_bar, menu)
-        this.menu = menu
-        
+        menuInflater.inflate(R.menu.menu_main_apps, menu)
+
         // Tint menu icons based on theme
         val toolbarTextColor = Colors.toolbarTextColor(this, repository.getDynamicColorsEnabled(), isDarkThemeOn(this))
         for (i in 0 until menu.size) {
             menu[i].icon?.setTint(toolbarTextColor)
         }
-        
-        showHideNotificationMenuItems()
-        showHideConnectionErrorMenuItem(repository.getConnectionDetails())
-        checkSubscriptionsMuted() // This is done here, because then we know that we've initialized the menu
         return true
-    }
-
-    private fun checkSubscriptionsMuted(delayMillis: Long = 0L) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            delay(delayMillis) // Just to be sure we've initialized all the things, we wait a bit ...
-            Log.d(TAG, "Checking global and subscription-specific 'muted until' timestamp")
-
-            // Check global
-            val changed = repository.checkGlobalMutedUntil()
-            if (changed) {
-                Log.d(TAG, "Global muted until timestamp expired; updating prefs")
-                showHideNotificationMenuItems()
-            }
-
-            // Check subscriptions
-            var rerenderList = false
-            repository.getSubscriptions().forEach { subscription ->
-                val mutedUntilExpired = subscription.mutedUntil > 1L && System.currentTimeMillis()/1000 > subscription.mutedUntil
-                if (mutedUntilExpired) {
-                    Log.d(TAG, "Subscription ${subscription.id}: Muted until timestamp expired, updating subscription")
-                    val newSubscription = subscription.copy(mutedUntil = 0L)
-                    repository.updateSubscription(newSubscription)
-                    rerenderList = true
-                }
-            }
-            if (rerenderList) {
-                mainList.post {
-                    redrawList()
-                }
-            }
-        }
-    }
-
-    private fun showHideNotificationMenuItems() {
-        if (!this::menu.isInitialized) {
-            return
-        }
-        val mutedUntilSeconds = repository.getGlobalMutedUntil()
-        runOnUiThread {
-            // Show/hide menu items based on build config
-            val rateAppItem = menu.findItem(R.id.main_menu_rate)
-            val docsItem = menu.findItem(R.id.main_menu_docs)
-            val reportBugItem = menu.findItem(R.id.main_menu_report_bug)
-            rateAppItem.isVisible = BuildConfig.RATE_APP_AVAILABLE
-            docsItem.isVisible = BuildConfig.PAYMENT_LINKS_AVAILABLE // Google Payments Policy, see https://github.com/binwiederhier/ntfy/issues/1463
-            reportBugItem.isVisible = BuildConfig.PAYMENT_LINKS_AVAILABLE // Google Payments Policy, see https://github.com/binwiederhier/ntfy/issues/1463
-
-            // Pause notification icons
-            val notificationsEnabledItem = menu.findItem(R.id.main_menu_notifications_enabled)
-            val notificationsDisabledUntilItem = menu.findItem(R.id.main_menu_notifications_disabled_until)
-            val notificationsDisabledForeverItem = menu.findItem(R.id.main_menu_notifications_disabled_forever)
-            notificationsEnabledItem?.isVisible = mutedUntilSeconds == 0L
-            notificationsDisabledForeverItem?.isVisible = mutedUntilSeconds == 1L
-            notificationsDisabledUntilItem?.isVisible = mutedUntilSeconds > 1L
-            if (mutedUntilSeconds > 1L) {
-                val formattedDate = formatDateShort(mutedUntilSeconds)
-                notificationsDisabledUntilItem?.title = getString(R.string.main_menu_notifications_disabled_until, formattedDate)
-            }
-        }
-    }
-
-    private fun showHideConnectionErrorMenuItem(details: Map<String, io.heckel.ntfy.db.ConnectionDetails>) {
-        if (!this::menu.isInitialized) {
-            return
-        }
-        runOnUiThread {
-            val connectionErrorItem = menu.findItem(R.id.main_menu_connection_error)
-            val hasErrors = details.values.any { it.hasError() }
-            connectionErrorItem?.isVisible = hasErrors
-        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.main_menu_notifications_enabled -> {
-                onNotificationSettingsClick(enable = false)
-                true
-            }
-            R.id.main_menu_notifications_disabled_forever -> {
-                onNotificationSettingsClick(enable = true)
-                true
-            }
-            R.id.main_menu_notifications_disabled_until -> {
-                onNotificationSettingsClick(enable = true)
-                true
-            }
-            R.id.main_menu_connection_error -> {
-                onConnectionErrorClick()
-                true
-            }
             R.id.main_menu_settings -> {
                 startActivity(Intent(this, SettingsActivity::class.java))
                 true
             }
-            R.id.main_menu_report_bug -> {
-                startActivity(
-                    Intent(Intent.ACTION_VIEW, getString(R.string.main_menu_report_bug_url).toUri())
-                )
-                true
-            }
-            R.id.main_menu_rate -> {
-                try {
-                    startActivity(
-                        Intent(Intent.ACTION_VIEW, "market://details?id=$packageName".toUri())
-                    )
-                } catch (_: ActivityNotFoundException) {
-                    startActivity(
-                        Intent(Intent.ACTION_VIEW, "https://play.google.com/store/apps/details?id=$packageName".toUri())
-                    )
-                }
-                true
-            }
-            R.id.main_menu_docs -> {
-                startActivity(
-                    Intent(Intent.ACTION_VIEW, getString(R.string.main_menu_docs_url).toUri())
-                )
-                true
-            }
             else -> super.onOptionsItemSelected(item)
         }
-    }
-
-    private fun onNotificationSettingsClick(enable: Boolean) {
-        if (!enable) {
-            Log.d(TAG, "Showing global notification settings dialog")
-            val notificationFragment = NotificationFragment()
-            notificationFragment.show(supportFragmentManager, NotificationFragment.TAG)
-        } else {
-            Log.d(TAG, "Re-enabling global notifications")
-            onNotificationMutedUntilChanged(Repository.MUTED_UNTIL_SHOW_ALL)
-        }
-    }
-
-    private fun onConnectionErrorClick() {
-        Log.d(TAG, "Showing connection error dialog")
-        val connectionErrorFragment = ConnectionErrorFragment.newInstance()
-        connectionErrorFragment.show(supportFragmentManager, ConnectionErrorFragment.TAG)
-    }
-
-    override fun onNotificationMutedUntilChanged(mutedUntilTimestamp: Long) {
-        repository.setGlobalMutedUntil(mutedUntilTimestamp)
-        showHideNotificationMenuItems()
-        runOnUiThread {
-            redrawList() // Update the "muted until" icons
-            when (mutedUntilTimestamp) {
-                0L -> Toast.makeText(this@MainActivity, getString(R.string.notification_dialog_enabled_toast_message), Toast.LENGTH_LONG).show()
-                1L -> Toast.makeText(this@MainActivity, getString(R.string.notification_dialog_muted_forever_toast_message), Toast.LENGTH_LONG).show()
-                else -> {
-                    val formattedDate = formatDateShort(mutedUntilTimestamp)
-                    Toast.makeText(this@MainActivity, getString(R.string.notification_dialog_muted_until_toast_message, formattedDate), Toast.LENGTH_LONG).show()
-                }
-            }
-        }
-    }
-
-    private fun onSubscribeButtonClick() {
-        val newFragment = AddFragment()
-        newFragment.show(supportFragmentManager, AddFragment.TAG)
-    }
-
-    override fun onSubscribe(topic: String, baseUrl: String, instant: Boolean) {
-        Log.d(TAG, "Adding subscription ${topicShortUrl(baseUrl, topic)} (instant = $instant)")
-
-        // Add subscription to database
-        val subscription = Subscription(
-            id = randomSubscriptionId(),
-            baseUrl = baseUrl,
-            topic = topic,
-            instant = instant,
-            dedicatedChannels = false,
-            mutedUntil = 0,
-            minPriority = Repository.MIN_PRIORITY_USE_GLOBAL,
-            autoDelete = Repository.AUTO_DELETE_USE_GLOBAL,
-            insistent = Repository.INSISTENT_MAX_PRIORITY_USE_GLOBAL,
-            lastNotificationId = null,
-            icon = null,
-            upAppId = null,
-            upConnectorToken = null,
-            displayName = null,
-            totalCount = 0,
-            newCount = 0,
-            lastActive = Date().time/1000
-        )
-        viewModel.add(subscription)
-
-        // Subscribe to Firebase topic if ntfy.sh (even if instant, just to be sure!)
-        if (baseUrl == appBaseUrl) {
-            Log.d(TAG, "Subscribing to Firebase topic $topic")
-            messenger.subscribe(topic)
-        }
-
-        // Fetch cached messages
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val notifications = poller.poll(subscription)
-                notifications.forEach { notification ->
-                    if (notification.icon != null) {
-                        DownloadManager.enqueue(this@MainActivity, notification.id, userAction = false, DownloadType.ICON)
-                    }
-                }
-            } catch (e: Exception) {
-                Log.e(TAG, "Unable to fetch notifications: ${e.message}", e)
-            }
-        }
-
-        // Switch to detail view after adding it
-        onSubscriptionItemClick(subscription)
-    }
-
-    private fun onSubscriptionItemClick(subscription: Subscription) {
-        if (actionMode != null) {
-            handleActionModeClick(subscription)
-        } else if (subscription.upAppId != null) { // UnifiedPush
-            startDetailSettingsView(subscription)
-        } else {
-            startDetailView(subscription)
-        }
-    }
-
-    private fun onSubscriptionItemLongClick(subscription: Subscription) {
-        if (actionMode == null) {
-            beginActionMode(subscription)
-        }
-    }
-
-    private fun refreshAllSubscriptions() {
-        lifecycleScope.launch(Dispatchers.IO) {
-            Log.d(TAG, "Polling for new notifications")
-            var errors = 0
-            var errorMessage = "" // First error
-            var newNotificationsCount = 0
-            repository.getSubscriptions().forEach { subscription ->
-                Log.d(TAG, "Polling subscription: $subscription")
-                try {
-                    val newNotifications = poller.poll(subscription)
-                    newNotificationsCount += newNotifications.size
-                    newNotifications.forEach { notification ->
-                        dispatcher?.dispatch(subscription, notification)
-                    }
-                } catch (e: Exception) {
-                    val topic = displayName(appBaseUrl, subscription)
-                    if (errorMessage == "") errorMessage = "$topic: ${e.message}"
-                    errors++
-                }
-            }
-            val toastMessage = if (errors > 0) {
-                getString(R.string.refresh_message_error, errors, errorMessage)
-            } else if (newNotificationsCount == 0) {
-                getString(R.string.refresh_message_no_results)
-            } else {
-                getString(R.string.refresh_message_result, newNotificationsCount)
-            }
-            runOnUiThread {
-                Toast.makeText(this@MainActivity, toastMessage, Toast.LENGTH_LONG).show()
-                mainListContainer.isRefreshing = false
-            }
-            Log.d(TAG, "Finished polling for new notifications")
-        }
-    }
-
-    private fun startDetailView(subscription: Subscription) {
-        Log.d(TAG, "Entering detail view for subscription $subscription")
-
-        val intent = Intent(this, DetailActivity::class.java)
-        intent.putExtra(EXTRA_SUBSCRIPTION_ID, subscription.id)
-        intent.putExtra(EXTRA_SUBSCRIPTION_BASE_URL, subscription.baseUrl)
-        intent.putExtra(EXTRA_SUBSCRIPTION_TOPIC, subscription.topic)
-        intent.putExtra(EXTRA_SUBSCRIPTION_DISPLAY_NAME, displayName(appBaseUrl, subscription))
-        intent.putExtra(EXTRA_SUBSCRIPTION_INSTANT, subscription.instant)
-        intent.putExtra(EXTRA_SUBSCRIPTION_MUTED_UNTIL, subscription.mutedUntil)
-        startActivity(intent)
-    }
-
-    private fun startDetailSettingsView(subscription: Subscription) {
-        Log.d(TAG, "Opening subscription settings for ${topicShortUrl(subscription.baseUrl, subscription.topic)}")
-
-        val intent = Intent(this, DetailSettingsActivity::class.java)
-        intent.putExtra(DetailActivity.EXTRA_SUBSCRIPTION_ID, subscription.id)
-        intent.putExtra(DetailActivity.EXTRA_SUBSCRIPTION_BASE_URL, subscription.baseUrl)
-        intent.putExtra(DetailActivity.EXTRA_SUBSCRIPTION_TOPIC, subscription.topic)
-        intent.putExtra(DetailActivity.EXTRA_SUBSCRIPTION_DISPLAY_NAME, displayName(appBaseUrl, subscription))
-        startActivity(intent)
-    }
-
-    private fun handleActionModeClick(subscription: Subscription) {
-        adapter.toggleSelection(subscription.id)
-        if (adapter.selected.isEmpty()) {
-            finishActionMode()
-        } else {
-            actionMode!!.title = adapter.selected.size.toString()
-        }
-    }
-
-    private fun onMultiDeleteClick() {
-        Log.d(DetailActivity.TAG, "Showing multi-delete dialog for selected items")
-
-        val dialog = MaterialAlertDialogBuilder(this)
-            .setMessage(R.string.main_action_mode_delete_dialog_message)
-            .setPositiveButton(R.string.main_action_mode_delete_dialog_permanently_delete) { _, _ ->
-                adapter.selected.map { subscriptionId -> viewModel.remove(this, subscriptionId) }
-                finishActionMode()
-            }
-            .setNegativeButton(R.string.main_action_mode_delete_dialog_cancel) { _, _ ->
-                finishActionMode()
-            }
-            .create()
-        dialog.setOnShowListener {
-            dialog
-                .getButton(AlertDialog.BUTTON_POSITIVE)
-                .dangerButton()
-        }
-        dialog.show()
-    }
-
-    private fun beginActionMode(subscription: Subscription) {
-        actionMode = startSupportActionMode(actionModeCallback)
-        adapter.toggleSelection(subscription.id)
-
-            // Fade out FAB
-        fab.alpha = 1f
-        fab
-            .animate()
-            .alpha(0f)
-            .setDuration(ANIMATION_DURATION)
-            .setListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    fab.visibility = View.GONE
-                }
-            })
-    }
-
-    private fun finishActionMode() {
-        actionMode!!.finish()
-        endActionModeAndRedraw()
-    }
-
-    private fun endActionModeAndRedraw() {
-        actionMode = null
-        adapter.selected.clear()
-        redrawList()
-
-        // Fade in FAB
-        fab.alpha = 0f
-        fab.visibility = View.VISIBLE
-        fab
-            .animate()
-            .alpha(1f)
-            .setDuration(ANIMATION_DURATION)
-            .setListener(object : AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: Animator) {
-                    fab.visibility = View.VISIBLE // Required to replace the old listener
-                }
-            })
-    }
-
-    private fun redrawList() {
-        if (!this::mainList.isInitialized) {
-            return
-        }
-        adapter.notifyItemRangeChanged(0, adapter.currentList.size)
     }
 
     // FIXME 2026-05-04: Remove this migration after 1 month
@@ -966,6 +588,9 @@ class MainActivity : AppCompatActivity(), AddFragment.SubscribeListener, Notific
         const val EXTRA_SUBSCRIPTION_MUTED_UNTIL = "subscriptionMutedUntil"
         const val ANIMATION_DURATION = 80L
         const val ONE_DAY_MILLIS = 86400000L
+
+        // Поле настоящего значка приложения в круге 40 dp (8 dp с каждой стороны).
+        private const val ICON_PADDING_DP = 8
 
         // As per documentation: The minimum repeat interval that can be defined is 15 minutes
         // (same as the JobScheduler API), but in practice 15 doesn't work. Using 16 here.

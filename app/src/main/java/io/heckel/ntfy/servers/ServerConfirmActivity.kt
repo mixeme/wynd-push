@@ -13,6 +13,7 @@ import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import io.heckel.ntfy.R
 import io.heckel.ntfy.db.Repository
+import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.ui.Colors
 import io.heckel.ntfy.util.isDarkThemeOn
 import kotlinx.coroutines.Dispatchers
@@ -23,11 +24,18 @@ import kotlinx.coroutines.launch
  *
  * Any app can start this screen, but nothing changes until the user taps the
  * button: the address is checked here again and either stored as a known
- * server or activated with a full UnifiedPush re-registration.
+ * server or activated.
+ *
+ * ACTIVATE belongs to the app that opened the screen (multi-server model,
+ * 04.12.2026): only that app's subscriptions move to the address, other apps
+ * keep their server, and the address becomes the default for new
+ * connections. When the calling app is unknown, the whole deliverer switches
+ * as before.
  */
 class ServerConfirmActivity : AppCompatActivity() {
     private lateinit var knownServers: KnownServers
     private lateinit var switcher: ServerSwitcher
+    private lateinit var appSwitcher: SubscriptionSwitcher
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -61,6 +69,9 @@ class ServerConfirmActivity : AppCompatActivity() {
         val repository = Repository.getInstance(this)
         knownServers = KnownServers.from(this)
         switcher = ServerSwitcher.from(this, repository)
+        appSwitcher = SubscriptionSwitcher.from(this, repository)
+        // Приложение, открывшее экран: его подписки и переводит ACTIVATE.
+        val caller = referrer?.host
 
         val headingView = findViewById<TextView>(R.id.server_confirm_heading)
         val addressView = findViewById<TextView>(R.id.server_confirm_address)
@@ -76,6 +87,13 @@ class ServerConfirmActivity : AppCompatActivity() {
             textView.setText(R.string.server_confirm_ensure_text)
             actionButton.setText(R.string.server_confirm_ensure_button)
             actionButton.setOnClickListener { ensure(address) }
+        } else if (caller != null) {
+            // Подписки вызывающего приложения могут стоять и на другом адресе,
+            // поэтому «уже используется» здесь не решается одним адресом.
+            headingView.setText(R.string.server_confirm_activate_heading)
+            textView.setText(R.string.server_confirm_activate_text_app)
+            actionButton.setText(R.string.server_confirm_activate_button)
+            actionButton.setOnClickListener { activate(address, caller) }
         } else if (previous == address) {
             headingView.setText(R.string.server_confirm_activate_heading)
             textView.setText(R.string.server_confirm_already_active)
@@ -88,7 +106,7 @@ class ServerConfirmActivity : AppCompatActivity() {
                 warningView.visibility = View.VISIBLE
             }
             actionButton.setText(R.string.server_confirm_activate_button)
-            actionButton.setOnClickListener { activate(address) }
+            actionButton.setOnClickListener { activate(address, null) }
         }
     }
 
@@ -98,17 +116,37 @@ class ServerConfirmActivity : AppCompatActivity() {
         finishWithResult(address)
     }
 
-    private fun activate(address: String) {
+    /**
+     * Известное приложение — переводим только его подписки и делаем адрес
+     * сервером по умолчанию. Неизвестное — прежний путь, переключение всего
+     * доставщика.
+     */
+    private fun activate(address: String, caller: String?) {
         val context = applicationContext
         lifecycleScope.launch(Dispatchers.IO) {
-            val result = switcher.activate(address)
-            runOnUiThread {
-                val message = when (result.error) {
+            val message: Int? = if (caller == null) {
+                val result = switcher.activate(address)
+                when (result.error) {
                     ServerSwitcher.Error.INVALID_ADDRESS -> R.string.server_confirm_invalid
                     ServerSwitcher.Error.PARTIAL -> R.string.server_confirm_partial
                     null -> R.string.server_confirm_changed
                 }
-                Toast.makeText(context, getString(message), Toast.LENGTH_LONG).show()
+            } else {
+                val result = appSwitcher.switch(address) { it.upAppId == caller }
+                when {
+                    result.invalid -> R.string.server_confirm_invalid
+                    result.failed > 0 -> R.string.server_confirm_partial
+                    else -> {
+                        knownServers.activate(address)
+                        null
+                    }
+                }
+            }
+            SubscriberServiceManager.refresh(context)
+            runOnUiThread {
+                if (message != null) {
+                    Toast.makeText(context, getString(message), Toast.LENGTH_LONG).show()
+                }
                 finishWithResult(address)
             }
         }

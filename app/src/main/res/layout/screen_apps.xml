@@ -104,6 +104,7 @@
                         android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
+                            android:id="@+id/design_apps_problem_close"
                             style="@style/Widget.MaterialComponents.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -117,6 +118,7 @@
                             android:textColor="?attr/colorPrimary" />
 
                         <com.google.android.material.button.MaterialButton
+                            android:id="@+id/design_apps_problem_check"
                             style="@style/Widget.MaterialComponents.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -186,6 +188,7 @@
                         android:orientation="horizontal">
 
                         <com.google.android.material.button.MaterialButton
+                            android:id="@+id/design_apps_update_later"
                             style="@style/Widget.MaterialComponents.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -199,6 +202,7 @@
                             android:textColor="?attr/colorPrimary" />
 
                         <com.google.android.material.button.MaterialButton
+                            android:id="@+id/design_apps_update_now"
                             style="@style/Widget.MaterialComponents.Button.TextButton"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

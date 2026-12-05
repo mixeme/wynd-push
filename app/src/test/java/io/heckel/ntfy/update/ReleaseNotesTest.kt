@@ -48,4 +48,33 @@ class ReleaseNotesTest {
     fun emptyStaysEmpty() {
         assertEquals("", ReleaseNotes.plain(""))
     }
+
+    /** «Что нового» в настройках показывает раздел установленной версии. */
+    @Test
+    fun picksTheInstalledVersionSection() {
+        val notes = """
+            # Что нового в Wynd Push
+
+            ## 0.1.4
+
+            - Приложение везде «Wynd Push».
+
+            ## 0.1.3
+
+            - Баннер обновления больше не остаётся.
+        """.trimIndent()
+        assertEquals(
+            "- Приложение везде «Wynd Push».",
+            ReleaseNotes.currentVersion(notes, "0.1.4")
+        )
+        assertEquals(
+            "- Баннер обновления больше не остаётся.",
+            ReleaseNotes.currentVersion(notes, "0.1.3")
+        )
+    }
+
+    @Test
+    fun unknownVersionHasNoNotes() {
+        assertEquals("", ReleaseNotes.currentVersion("## 0.1.4\n\n- Текст", "0.2.0"))
+    }
 }
