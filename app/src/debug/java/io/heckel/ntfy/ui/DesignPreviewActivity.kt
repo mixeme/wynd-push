@@ -13,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowInsetsControllerCompat
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
@@ -115,6 +116,10 @@ class DesignPreviewActivity : AppCompatActivity() {
             SCREEN_APPS_ICONS -> {
                 setContentView(R.layout.screen_apps)
                 bindAppsIcons()
+            }
+            SCREEN_APP_NOTIFICATIONS -> {
+                setContentView(R.layout.screen_app_notifications)
+                bindAppNotifications(intent.getStringExtra(EXTRA_SUBTITLE))
             }
             SCREEN_UPDATE_NOTES -> {
                 setContentView(R.layout.activity_update)
@@ -411,6 +416,43 @@ class DesignPreviewActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.update_action).setText(R.string.update_download)
     }
 
+    /**
+     * Экран уведомлений приложения: объединённый список подписок.
+     * Вариант подзаголовка выбирается extra `subtitle`: address, count, none.
+     */
+    private fun bindAppNotifications(subtitle: String?) {
+        val toolbar = findViewById<MaterialToolbar>(R.id.design_notifications_toolbar)
+        toolbar.title = "Wynd Push"
+        toolbar.setNavigationOnClickListener { finish() }
+
+        val subtitleView = findViewById<TextView>(R.id.design_notifications_subtitle)
+        val count = resources.getQuantityString(R.plurals.app_sheet_subscriptions, 1, 1)
+        when (subtitle) {
+            SUBTITLE_NONE -> subtitleView.visibility = View.GONE
+            SUBTITLE_COUNT -> subtitleView.text = count
+            else -> subtitleView.text =
+                getString(R.string.app_notifications_subtitle_address, STUB_SERVER, count)
+        }
+
+        val list = findViewById<LinearLayout>(R.id.design_notifications_list)
+        addNotification(list, "Новая запись в круге", "Аня добавила запись «Наш дом»", "14:32")
+        addNotification(list, "Отклик", "Боб отметил вашу запись", "13:05")
+        addNotification(list, "Новый участник", "В круг «Семья» вступил гость", "вчера")
+    }
+
+    private fun addNotification(
+        container: LinearLayout,
+        title: String,
+        text: String,
+        time: String
+    ) {
+        val row = layoutInflater.inflate(R.layout.item_app_notification, container, false)
+        row.findViewById<TextView>(R.id.design_notification_title).text = title
+        row.findViewById<TextView>(R.id.design_notification_text).text = text
+        row.findViewById<TextView>(R.id.design_notification_time).text = time
+        container.addView(row)
+    }
+
     /** Базовый кадр настроек: три раздела и живые подписи. */
     private fun bindSettings() {
         findViewById<TextView>(R.id.design_settings_servers_summary).text =
@@ -468,6 +510,11 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_APPS_SERVER_SHEET = "apps-server-sheet"
         const val SCREEN_APPS_DELETE_CONFIRM = "app-delete-confirm"
         const val SCREEN_APPS_ICONS = "apps-icons"
+        const val SCREEN_APP_NOTIFICATIONS = "app-notifications"
+        const val EXTRA_SUBTITLE = "subtitle"
+        const val SUBTITLE_ADDRESS = "address"
+        const val SUBTITLE_COUNT = "count"
+        const val SUBTITLE_NONE = "none"
         const val SCREEN_UPDATE_NOTES = "update-notes"
         const val EXTRA_UNUSED = "unused"
 

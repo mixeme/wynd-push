@@ -538,8 +538,7 @@
     </plurals>
 
     <!-- Лист приложения и выбор сервера -->
-    <string name="app_sheet_open_notifications">Открыть уведомления</string>
-    <plurals name="app_sheet_subscriptions">
+    <string name="app_sheet_open_notifications">Открыть уведомления</string>    <plurals name="app_sheet_subscriptions">
         <item quantity="one">%d подписка</item>
         <item quantity="few">%d подписки</item>
         <item quantity="many">%d подписок</item>
@@ -548,6 +547,9 @@
     <string name="app_sheet_change_server">Сменить сервер</string>
     <string name="app_sheet_current">Сейчас: %1$s</string>
     <string name="app_server_sheet_title">Сервер для %1$s</string>
+    <string name="app_notifications_subtitle_address">%1$s · %2$s</string>
+    <string name="app_notifications_empty_title">Уведомлений пока нет</string>
+    <string name="app_notifications_empty_text">Здесь появятся уведомления приложения, когда они придут.</string>
     <string name="app_sheet_delete">Удалить из Wynd Push</string>
     <string name="app_sheet_delete_summary">Приложение перестанет получать уведомления.</string>
     <string name="app_delete_title">Удалить приложение из Wynd Push?</string>

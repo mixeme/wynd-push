@@ -620,6 +620,9 @@
 	<string name="app_sheet_change_server">Change server</string>
 	<string name="app_sheet_current">Currently: %1$s</string>
 	<string name="app_server_sheet_title">Server for %1$s</string>
+	<string name="app_notifications_subtitle_address">%1$s · %2$s</string>
+	<string name="app_notifications_empty_title">No notifications yet</string>
+	<string name="app_notifications_empty_text">Notifications from the app will appear here.</string>
 	<string name="app_sheet_delete">Remove from Wynd Push</string>
 	<string name="app_sheet_delete_summary">The app will stop receiving notifications.</string>
 	<string name="app_delete_title">Remove the app from Wynd Push?</string>
