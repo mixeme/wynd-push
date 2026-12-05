@@ -381,6 +381,10 @@ class MainActivity : AppCompatActivity() {
         content.findViewById<TextView>(R.id.app_sheet_title).text = appLabel(app.appId)
         content.findViewById<TextView>(R.id.app_sheet_current_server).text =
             getString(R.string.app_sheet_current, app.servers.joinToString(", ") { shortUrl(it) })
+        // Экран объединённых уведомлений приложения ещё не реализован
+        // (следующий шаг): пункт принят по кадрам, но в приложении пока
+        // скрыт, чтобы нажатие не открывало пустоту.
+        content.findViewById<View>(R.id.app_sheet_notifications).visibility = View.GONE
         content.findViewById<View>(R.id.app_sheet_change_server).setOnClickListener {
             sheet.dismiss()
             showServerPicker(app)

@@ -597,6 +597,8 @@
 	<string name="server_sheet_make_default_summary">New connections will use this address.</string>
 	<string name="server_sheet_delete">Delete server</string>
 	<string name="server_sheet_delete_summary">The address will be removed from the list.</string>
+	<string name="server_sheet_delete_no_default">Choose a default server first.</string>
+	<string name="server_delete_unused_message">%1$s will be removed from the list.</string>
 	<string name="server_sheet_cancel">Cancel</string>
 
 	<!-- Deleting a used server: apps move to the default server -->
@@ -610,9 +612,17 @@
 	</plurals>
 
 	<!-- App action sheet and server picker -->
+	<string name="app_sheet_open_notifications">Open notifications</string>
+	<plurals name="app_sheet_subscriptions">
+		<item quantity="one">%d subscription</item>
+		<item quantity="other">%d subscriptions</item>
+	</plurals>
 	<string name="app_sheet_change_server">Change server</string>
 	<string name="app_sheet_current">Currently: %1$s</string>
 	<string name="app_server_sheet_title">Server for %1$s</string>
+	<string name="app_notifications_subtitle_address">%1$s · %2$s</string>
+	<string name="app_notifications_empty_title">No notifications yet</string>
+	<string name="app_notifications_empty_text">Notifications from the app will appear here.</string>
 	<string name="app_sheet_delete">Remove from Wynd Push</string>
 	<string name="app_sheet_delete_summary">The app will stop receiving notifications.</string>
 	<string name="app_delete_title">Remove the app from Wynd Push?</string>

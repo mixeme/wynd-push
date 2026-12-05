@@ -13,12 +13,14 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.WindowInsetsControllerCompat
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.heckel.ntfy.BuildConfig
 import io.heckel.ntfy.R
+import io.heckel.ntfy.update.ReleaseNotes
 
 /**
  * Предпросмотр базовых экранов редизайна (только debug-сборка).
@@ -111,6 +113,18 @@ class DesignPreviewActivity : AppCompatActivity() {
                 bindApps()
                 showAppDeleteConfirm()
             }
+            SCREEN_APPS_ICONS -> {
+                setContentView(R.layout.screen_apps)
+                bindAppsIcons()
+            }
+            SCREEN_APP_NOTIFICATIONS -> {
+                setContentView(R.layout.screen_app_notifications)
+                bindAppNotifications(intent.getStringExtra(EXTRA_SUBTITLE))
+            }
+            SCREEN_UPDATE_NOTES -> {
+                setContentView(R.layout.activity_update)
+                bindUpdateNotes()
+            }
             else -> {
                 setContentView(R.layout.screen_apps)
                 bindApps()
@@ -126,10 +140,39 @@ class DesignPreviewActivity : AppCompatActivity() {
         addApp(list, STUB_APP_NAME, appDetail(STUB_SERVER, subscriptions = 1))
     }
 
-    private fun addApp(container: LinearLayout, name: String, detail: String) {
+    /**
+     * Родные значки приложений: у «Wynd Push» — иконка установленного пакета,
+     * у «Element» — запасной общий значок (пакета на стенде нет).
+     */
+    private fun bindAppsIcons() {
+        findViewById<TextView>(R.id.design_apps_server_address).text = STUB_SERVER
+        val list = findViewById<LinearLayout>(R.id.design_apps_list)
+        addApp(list, "Wynd Push", appDetail(STUB_SERVER, 1), BuildConfig.APPLICATION_ID)
+        addApp(list, "Element", appDetail(STUB_SERVER, 2))
+    }
+
+    private fun addApp(
+        container: LinearLayout,
+        name: String,
+        detail: String,
+        iconPackage: String? = null
+    ) {
         val row = layoutInflater.inflate(R.layout.item_app, container, false)
         row.findViewById<TextView>(R.id.design_app_name).text = name
         row.findViewById<TextView>(R.id.design_app_detail).text = detail
+        val icon = row.findViewById<ImageView>(R.id.design_app_icon)
+        // Родная иконка установленного приложения: PackageManager отдаёт её
+        // без разрешений. Общий круглый значок с подложкой нужен только
+        // запасному варианту (приложение удалено).
+        val native = iconPackage?.let { pkg ->
+            runCatching { packageManager.getApplicationIcon(pkg) }.getOrNull()
+        }
+        if (native != null) {
+            icon.setImageDrawable(native)
+            icon.background = null
+            icon.setPadding(0, 0, 0, 0)
+            icon.imageTintList = null
+        }
         container.addView(row)
     }
 
@@ -303,6 +346,12 @@ class DesignPreviewActivity : AppCompatActivity() {
         content.findViewById<TextView>(R.id.app_sheet_title).text = STUB_APP_NAME
         content.findViewById<TextView>(R.id.app_sheet_current_server).text =
             getString(R.string.app_sheet_current, STUB_SERVER)
+        // В кадре у приложения одна подписка; список уведомлений — объединённый.
+        content.findViewById<TextView>(R.id.app_sheet_notifications_summary).text =
+            resources.getQuantityString(R.plurals.app_sheet_subscriptions, 1, 1)
+        content.findViewById<View>(R.id.app_sheet_notifications).setOnClickListener {
+            sheet.dismiss()
+        }
         content.findViewById<View>(R.id.app_sheet_change_server).setOnClickListener {
             sheet.dismiss()
             showServerPicker()
@@ -350,6 +399,58 @@ class DesignPreviewActivity : AppCompatActivity() {
             .setPositiveButton(R.string.server_list_delete, null)
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    /**
+     * Экран обновления с настоящим телом релиза 0.1.4. Проверяем, что
+     * заметки выпуска больше не выглядят выровненными по центру: GitHub
+     * переносит строки с отступом в два пробела, ReleaseNotes его снимает.
+     */
+    private fun bindUpdateNotes() {
+        findViewById<TextView>(R.id.update_heading).text =
+            getString(R.string.update_heading, "0.1.4")
+        findViewById<TextView>(R.id.update_notes).apply {
+            text = ReleaseNotes.plain(STUB_UPDATE_NOTES)
+            visibility = View.VISIBLE
+        }
+        findViewById<MaterialButton>(R.id.update_action).setText(R.string.update_download)
+    }
+
+    /**
+     * Экран уведомлений приложения: объединённый список подписок.
+     * Вариант подзаголовка выбирается extra `subtitle`: address, count, none.
+     */
+    private fun bindAppNotifications(subtitle: String?) {
+        val toolbar = findViewById<MaterialToolbar>(R.id.design_notifications_toolbar)
+        toolbar.title = "Wynd Push"
+        toolbar.setNavigationOnClickListener { finish() }
+
+        val subtitleView = findViewById<TextView>(R.id.design_notifications_subtitle)
+        val count = resources.getQuantityString(R.plurals.app_sheet_subscriptions, 1, 1)
+        when (subtitle) {
+            SUBTITLE_NONE -> subtitleView.visibility = View.GONE
+            SUBTITLE_COUNT -> subtitleView.text = count
+            else -> subtitleView.text =
+                getString(R.string.app_notifications_subtitle_address, STUB_SERVER, count)
+        }
+
+        val list = findViewById<LinearLayout>(R.id.design_notifications_list)
+        addNotification(list, "Новая запись в круге", "Аня добавила запись «Наш дом»", "14:32")
+        addNotification(list, "Отклик", "Боб отметил вашу запись", "13:05")
+        addNotification(list, "Новый участник", "В круг «Семья» вступил гость", "вчера")
+    }
+
+    private fun addNotification(
+        container: LinearLayout,
+        title: String,
+        text: String,
+        time: String
+    ) {
+        val row = layoutInflater.inflate(R.layout.item_app_notification, container, false)
+        row.findViewById<TextView>(R.id.design_notification_title).text = title
+        row.findViewById<TextView>(R.id.design_notification_text).text = text
+        row.findViewById<TextView>(R.id.design_notification_time).text = time
+        container.addView(row)
     }
 
     /** Базовый кадр настроек: три раздела и живые подписи. */
@@ -408,6 +509,13 @@ class DesignPreviewActivity : AppCompatActivity() {
         const val SCREEN_APPS_SHEET = "apps-sheet"
         const val SCREEN_APPS_SERVER_SHEET = "apps-server-sheet"
         const val SCREEN_APPS_DELETE_CONFIRM = "app-delete-confirm"
+        const val SCREEN_APPS_ICONS = "apps-icons"
+        const val SCREEN_APP_NOTIFICATIONS = "app-notifications"
+        const val EXTRA_SUBTITLE = "subtitle"
+        const val SUBTITLE_ADDRESS = "address"
+        const val SUBTITLE_COUNT = "count"
+        const val SUBTITLE_NONE = "none"
+        const val SCREEN_UPDATE_NOTES = "update-notes"
         const val EXTRA_UNUSED = "unused"
 
         // Подставные данные для кадров: настоящих подписок в предпросмотре нет.
@@ -416,5 +524,14 @@ class DesignPreviewActivity : AppCompatActivity() {
         private const val STUB_APP_NAME = "Wynd"
         private const val STUB_APP_NAME_2 = "Element"
         private const val STUB_UPDATE_VERSION = "0.1.5"
+
+        // Настоящее тело релиза 0.1.4: строки перенесены с отступом в два
+        // пробела; ReleaseNotes снимает отступ — это и проверяет кадр.
+        private const val STUB_UPDATE_NOTES =
+            "- Приложение больше не называет себя ntfy: в «Настройках» и в «О программе»\n" +
+                "  оно везде «Wynd Push» — строка версии, описание UnifiedPush, будильники\n" +
+                "  и предупреждения о сервере.\n\n" +
+                "Устанавливать нужно **`wynd-push.apk`**. Файл `wynd-push-unsigned.apk` — " +
+                "тот же APK до подписи, для проверки удостоверения сборки; установить его нельзя."
     }
 }
