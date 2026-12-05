@@ -538,6 +538,13 @@
     </plurals>
 
     <!-- Лист приложения и выбор сервера -->
+    <string name="app_sheet_open_notifications">Открыть уведомления</string>
+    <plurals name="app_sheet_subscriptions">
+        <item quantity="one">%d подписка</item>
+        <item quantity="few">%d подписки</item>
+        <item quantity="many">%d подписок</item>
+        <item quantity="other">%d подписки</item>
+    </plurals>
     <string name="app_sheet_change_server">Сменить сервер</string>
     <string name="app_sheet_current">Сейчас: %1$s</string>
     <string name="app_server_sheet_title">Сервер для %1$s</string>

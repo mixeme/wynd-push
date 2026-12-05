@@ -612,6 +612,11 @@
 	</plurals>
 
 	<!-- App action sheet and server picker -->
+	<string name="app_sheet_open_notifications">Open notifications</string>
+	<plurals name="app_sheet_subscriptions">
+		<item quantity="one">%d subscription</item>
+		<item quantity="other">%d subscriptions</item>
+	</plurals>
 	<string name="app_sheet_change_server">Change server</string>
 	<string name="app_sheet_current">Currently: %1$s</string>
 	<string name="app_server_sheet_title">Server for %1$s</string>

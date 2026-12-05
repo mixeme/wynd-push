@@ -308,6 +308,12 @@ class DesignPreviewActivity : AppCompatActivity() {
         content.findViewById<TextView>(R.id.app_sheet_title).text = STUB_APP_NAME
         content.findViewById<TextView>(R.id.app_sheet_current_server).text =
             getString(R.string.app_sheet_current, STUB_SERVER)
+        // В кадре у приложения одна подписка; список уведомлений — объединённый.
+        content.findViewById<TextView>(R.id.app_sheet_notifications_summary).text =
+            resources.getQuantityString(R.plurals.app_sheet_subscriptions, 1, 1)
+        content.findViewById<View>(R.id.app_sheet_notifications).setOnClickListener {
+            sheet.dismiss()
+        }
         content.findViewById<View>(R.id.app_sheet_change_server).setOnClickListener {
             sheet.dismiss()
             showServerPicker()
