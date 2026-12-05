@@ -96,6 +96,15 @@
                     android:value=".ui.MainActivity"/>
         </activity>
 
+        <!-- Merged notifications of one app, all its subscriptions (05.12.2026) -->
+        <activity
+                android:name=".ui.AppNotificationsActivity"
+                android:parentActivityName=".ui.MainActivity">
+            <meta-data
+                    android:name="android.support.PARENT_ACTIVITY"
+                    android:value=".ui.MainActivity"/>
+        </activity>
+
         <!-- Manual server address (redesign, 04.12.2026) -->
         <activity
                 android:name=".ui.AddServerActivity"

@@ -372,8 +372,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * Лист действий приложения: «Сменить сервер» с текущим адресом в подписи
-     * и «Удалить из Wynd Push». Выбор сервера открывается вторым листом.
+     * Лист действий приложения: «Открыть уведомления», «Сменить сервер»
+     * с текущим адресом в подписи и «Удалить из Wynd Push». Выбор сервера
+     * открывается вторым листом.
      */
     private fun showAppSheet(app: AppGroup) {
         val sheet = BottomSheetDialog(this, R.style.ThemeOverlay_Wynd_BottomSheetDialog)
@@ -381,10 +382,17 @@ class MainActivity : AppCompatActivity() {
         content.findViewById<TextView>(R.id.app_sheet_title).text = appLabel(app.appId)
         content.findViewById<TextView>(R.id.app_sheet_current_server).text =
             getString(R.string.app_sheet_current, app.servers.joinToString(", ") { shortUrl(it) })
-        // Экран объединённых уведомлений приложения ещё не реализован
-        // (следующий шаг): пункт принят по кадрам, но в приложении пока
-        // скрыт, чтобы нажатие не открывало пустоту.
-        content.findViewById<View>(R.id.app_sheet_notifications).visibility = View.GONE
+        // Подпись пункта — число подписок приложения, как в принятом кадре
+        // листа 05.12.2026: «1 подписка».
+        val subscriptions = app.subscriptions.size
+        content.findViewById<TextView>(R.id.app_sheet_notifications_summary).text =
+            resources.getQuantityString(R.plurals.app_sheet_subscriptions, subscriptions, subscriptions)
+        content.findViewById<View>(R.id.app_sheet_notifications).setOnClickListener {
+            sheet.dismiss()
+            // Объединённый список всех подписок приложения — отдельный экран
+            // (решение владельца 05.12.2026).
+            startActivity(AppNotificationsActivity.intent(this, app.appId))
+        }
         content.findViewById<View>(R.id.app_sheet_change_server).setOnClickListener {
             sheet.dismiss()
             showServerPicker(app)

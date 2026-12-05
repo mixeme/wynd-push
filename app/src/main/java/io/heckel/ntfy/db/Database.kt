@@ -590,6 +590,15 @@ interface NotificationDao {
     @Query("SELECT * FROM notification WHERE subscriptionId = :subscriptionId AND deleted != 1 ORDER BY timestamp DESC")
     fun listFlow(subscriptionId: Long): Flow<List<Notification>>
 
+    /**
+     * Объединённый список уведомлений нескольких подписок одного приложения
+     * (экран «Открыть уведомления», решение 05.12.2026). Сортировка по времени
+     * одна на весь список: группы по подпискам не нужны, сервер показывается
+     * в строке только когда их несколько.
+     */
+    @Query("SELECT * FROM notification WHERE subscriptionId IN (:subscriptionIds) AND deleted != 1 ORDER BY timestamp DESC")
+    fun listFlowForSubscriptions(subscriptionIds: List<Long>): Flow<List<Notification>>
+
     @Query("""
         SELECT * FROM notification
         WHERE subscriptionId = :subscriptionId

@@ -124,6 +124,18 @@ class Repository(private val sharedPrefs: SharedPreferences, database: Database)
         return notificationDao.listFlow(subscriptionId).asLiveData()
     }
 
+    /**
+     * Уведомления нескольких подписок одним списком по времени (экран
+     * объединённых уведомлений приложения). Пустой список подписок — сразу
+     * пустой результат: Room не принимает `IN ()`.
+     */
+    fun getNotificationsLiveData(subscriptionIds: Collection<Long>): LiveData<List<Notification>> {
+        if (subscriptionIds.isEmpty()) {
+            return MutableLiveData(emptyList())
+        }
+        return notificationDao.listFlowForSubscriptions(subscriptionIds.toList()).asLiveData()
+    }
+
     fun getNotificationsFilteredLiveData(subscriptionId: Long, query: String): LiveData<List<Notification>> {
         return notificationDao.listFlowFiltered(subscriptionId, query).asLiveData()
     }
