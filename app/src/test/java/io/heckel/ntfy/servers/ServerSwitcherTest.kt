@@ -312,4 +312,78 @@ class ServerSwitcherTest {
         assertNull(result.error)
         assertEquals("upold", store.items[0].topic)
     }
+
+    /**
+     * «Сменить сервер» у приложения: переезжают только его подписки,
+     * остальные приложения, ручные подписки и дефолт не меняются.
+     */
+    @Test
+    fun moveAppChangesOnlyThatApp() = runBlocking {
+        val known = KnownServers(MemoryKnownStore())
+        known.ensure("default.example.net")
+        known.activate("default.example.net")
+        known.ensure("old.example.net")
+        known.ensure("other.example.net")
+        val store = MemorySubscriptionStore(
+            mutableListOf(
+                subscription(1, "https://old.example.net", "up1", "com.example.one", "token-1"),
+                subscription(2, "https://old.example.net", "up2", "com.example.one", "token-2"),
+                subscription(3, "https://old.example.net", "up3", "com.example.two", "token-3"),
+                subscription(4, "https://old.example.net", "manual")
+            )
+        )
+        val sender = RecordingSender()
+        var changed = 0
+        var counter = 0
+        val switcher = ServerSwitcher(
+            subscriptions = store,
+            knownServers = known,
+            endpointSender = sender,
+            onSubscriptionsChanged = { changed++ },
+            newTopic = { "up${counter++}" }
+        )
+
+        val result = switcher.moveApp("com.example.one", "https://other.example.net")
+
+        assertEquals(2, result.updated)
+        assertEquals(0, result.failed)
+        assertNull(result.error)
+        assertEquals(1, changed)
+
+        assertEquals("https://other.example.net", store.items[0].baseUrl)
+        assertEquals("up0", store.items[0].topic)
+        assertEquals("https://other.example.net", store.items[1].baseUrl)
+        assertEquals("up1", store.items[1].topic)
+        assertEquals("https://other.example.net/up0?up=1", sender.sent[0].endpoint)
+        assertEquals("https://other.example.net/up1?up=1", sender.sent[1].endpoint)
+
+        assertEquals("https://old.example.net", store.items[2].baseUrl)
+        assertEquals("up3", store.items[2].topic)
+        assertEquals("https://old.example.net", store.items[3].baseUrl)
+        assertEquals("manual", store.items[3].topic)
+        assertEquals("https://default.example.net", known.active())
+    }
+
+    @Test
+    fun moveAppToSameServerIsANoOp() = runBlocking {
+        val known = KnownServers(MemoryKnownStore())
+        known.ensure("old.example.net")
+        known.activate("old.example.net")
+        val store = MemorySubscriptionStore(
+            mutableListOf(subscription(1, "https://old.example.net", "upold", "com.example.one", "token"))
+        )
+        val switcher = ServerSwitcher(
+            subscriptions = store,
+            knownServers = known,
+            endpointSender = RecordingSender(),
+            onSubscriptionsChanged = { throw AssertionError("must not refresh") }
+        )
+
+        val result = switcher.moveApp("com.example.one", "https://old.example.net")
+
+        assertEquals(0, result.updated)
+        assertEquals(0, result.failed)
+        assertNull(result.error)
+        assertEquals("upold", store.items[0].topic)
+    }
 }

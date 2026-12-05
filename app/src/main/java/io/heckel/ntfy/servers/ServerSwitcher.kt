@@ -134,6 +134,54 @@ class ServerSwitcher(
                 subscription.baseUrl == source
         }
 
+        val (updated, failed) = reassign(target, targets)
+        if (failed == 0 && updated > 0) {
+            onSubscriptionsChanged()
+        }
+
+        return Result(
+            active = knownServers.active(),
+            previous = source,
+            updated = updated,
+            failed = failed,
+            error = if (failed == 0) null else Error.PARTIAL
+        )
+    }
+
+    /**
+     * Переносит подписки одного приложения на сервер [to] — действие
+     * «Сменить сервер» в листе приложения. Остальные приложения, ручные
+     * подписки и сервер по умолчанию не меняются.
+     */
+    suspend fun moveApp(appId: String, to: String): Result = UpSync.mutex.withLock {
+        moveAppLocked(appId, to)
+    }
+
+    private suspend fun moveAppLocked(appId: String, to: String): Result {
+        val target = ServerAddress.normalize(to)
+            ?: return Result(knownServers.active(), null, 0, 0, Error.INVALID_ADDRESS)
+        val targets = subscriptions.list().filter { subscription ->
+            subscription.upAppId == appId &&
+                subscription.upConnectorToken != null &&
+                subscription.baseUrl != target
+        }
+
+        val (updated, failed) = reassign(target, targets)
+        if (failed == 0 && updated > 0) {
+            onSubscriptionsChanged()
+        }
+
+        return Result(
+            active = knownServers.active(),
+            previous = null,
+            updated = updated,
+            failed = failed,
+            error = if (failed == 0) null else Error.PARTIAL
+        )
+    }
+
+    /** Общий перенос: новая тема на [target], запись в базу и endpoint приложению. */
+    private suspend fun reassign(target: String, targets: List<Subscription>): Pair<Int, Int> {
         var updated = 0
         var failed = 0
         targets.forEach { subscription ->
@@ -159,18 +207,7 @@ class ServerSwitcher(
                 // Приложение восстановится: повторный REGISTER вернёт сохранённый endpoint.
             }
         }
-
-        if (failed == 0 && updated > 0) {
-            onSubscriptionsChanged()
-        }
-
-        return Result(
-            active = knownServers.active(),
-            previous = source,
-            updated = updated,
-            failed = failed,
-            error = if (failed == 0) null else Error.PARTIAL
-        )
+        return updated to failed
     }
 
     companion object {
