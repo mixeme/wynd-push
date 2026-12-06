@@ -28,14 +28,28 @@ class ServerBindings(
         fun putString(key: String, value: String)
     }
 
+    /**
+     * Stored address plus whether it differs from the previous one.
+     *
+     * The bridge writes the login's server on every sync, so "changed" is
+     * what tells the app that the login really moved. Only a real change
+     * needs the subscription moved: a repeated write of the same address
+     * must not undo a server the user picked for this app by hand.
+     */
+    data class BindResult(val address: String, val changed: Boolean)
+
     /** Stores the normalized address for [token]; null if either is invalid. */
-    fun bind(token: String, address: String): String? {
+    fun bind(token: String, address: String): String? = bindResult(token, address)?.address
+
+    /** Same as [bind], and reports whether the address actually changed. */
+    fun bindResult(token: String, address: String): BindResult? {
         if (!validToken(token)) return null
         val normalized = ServerAddress.normalize(address) ?: return null
         val current = read()
+        val previous = current[token]
         current[token] = normalized
         write(current)
-        return normalized
+        return BindResult(normalized, normalized != previous)
     }
 
     fun forToken(token: String): String? {

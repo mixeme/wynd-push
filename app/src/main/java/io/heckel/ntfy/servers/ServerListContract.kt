@@ -32,6 +32,13 @@ object ServerListContract {
     const val EXTRA_INSTANCE = "mixeme.wynd.push.extra.INSTANCE"
     const val RESULT_BOUND = "bound"
 
+    /**
+     * Whether the call replaced a different address. The app repeats
+     * registration for that instance only when the login's server really
+     * moved; writing the same address on every sync stays a no-op.
+     */
+    const val RESULT_CHANGED = "changed"
+
     fun contentUri(): Uri = Uri.Builder()
         .scheme("content")
         .authority(BuildConfig.APPLICATION_ID + AUTHORITY_SUFFIX)

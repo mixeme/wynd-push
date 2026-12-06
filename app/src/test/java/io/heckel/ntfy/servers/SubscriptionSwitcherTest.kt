@@ -161,4 +161,35 @@ class SubscriptionSwitcherTest {
         assertTrue(sender.sent.isEmpty())
         assertEquals("https://old.example.net", store.items[0].baseUrl)
     }
+
+    /**
+     * Приёмник REGISTER уже держит UpSync.mutex, поэтому переезд одного
+     * instance идёт через moveLocked. Правила прежние: новая тема, прежняя
+     * тема другого входа того же приложения не меняется.
+     */
+    @Test
+    fun movesOnlyTheNamedInstanceWithoutTakingTheLock() = runBlocking {
+        val store = MemorySubscriptionStore(
+            mutableListOf(
+                subscription(1, "https://old.example.net", "upone", "com.example.app", "token-1"),
+                subscription(2, "https://old.example.net", "uptwo", "com.example.app", "token-2")
+            )
+        )
+        val sender = RecordingSender()
+        val switcher = SubscriptionSwitcher(subscriptions = store, endpointSender = sender, newTopic = { "upnew" })
+
+        val result = switcher.moveLocked("https://new.example.net") {
+            it.upConnectorToken == "token-1"
+        }
+
+        assertEquals(1, result.updated)
+        assertEquals(0, result.failed)
+        assertFalse(result.invalid)
+        assertEquals("https://new.example.net", store.items[0].baseUrl)
+        assertEquals("upnew", store.items[0].topic)
+        // Второй вход того же приложения остаётся на старом сервере.
+        assertEquals("https://old.example.net", store.items[1].baseUrl)
+        assertEquals("uptwo", store.items[1].topic)
+        assertEquals("https://new.example.net/upnew?up=1", sender.sent.single().endpoint)
+    }
 }

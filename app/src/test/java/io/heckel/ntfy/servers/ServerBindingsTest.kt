@@ -37,6 +37,32 @@ class ServerBindingsTest {
     }
 
     @Test
+    fun reportsChangeOnlyWhenTheAddressReallyMoves() {
+        val bindings = ServerBindings(MemoryStore())
+        val first = bindings.bindResult("token-1", "https://Push.Example.net/")
+        assertEquals("https://push.example.net", first?.address)
+        assertEquals("первая привязка — смена", true, first?.changed)
+
+        // Мост пишет адрес входа на каждой синхронизации: та же строка
+        // не должна считаться переездом, иначе ручной выбор сервера у
+        // приложения откатывался бы при каждом проходе.
+        assertEquals(false, bindings.bindResult("token-1", "https://push.example.net")?.changed)
+        assertEquals(true, bindings.bindResult("token-1", "https://push2.example.net")?.changed)
+        assertEquals(false, bindings.bindResult("token-1", "https://push2.example.net/")?.changed)
+
+        val other = bindings.bindResult("token-2", "https://push2.example.net")
+        assertEquals(true, other?.changed)
+    }
+
+    @Test
+    fun invalidAddressIsNotAChange() {
+        val bindings = ServerBindings(MemoryStore())
+        bindings.bind("token-1", "https://push.example.net")
+        assertNull(bindings.bindResult("token-1", "http://push.example.net"))
+        assertEquals("https://push.example.net", bindings.forToken("token-1"))
+    }
+
+    @Test
     fun rejectsInvalidAddress() {
         val bindings = ServerBindings(MemoryStore())
         assertNull(bindings.bind("token-1", "http://push.example.net"))

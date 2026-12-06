@@ -43,15 +43,20 @@ class ServerListProvider : ContentProvider() {
      * Binds [ServerListContract.EXTRA_ADDRESS] to the UnifiedPush instance
      * [ServerListContract.EXTRA_INSTANCE]. Only the named token is affected;
      * the address is validated by [ServerBindings]. A malformed call changes
-     * nothing and returns `bound=false`.
+     * nothing and returns `bound=false`. `changed` reports a replaced
+     * address, so the app repeats registration only when the login's server
+     * really moved.
      */
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle? {
         if (method != METHOD_BIND) return null
         val current = context ?: return null
         val token = extras?.getString(EXTRA_INSTANCE).orEmpty()
         val address = extras?.getString(EXTRA_ADDRESS).orEmpty()
-        val bound = ServerBindings.from(current).bind(token, address) != null
-        return Bundle().apply { putBoolean(RESULT_BOUND, bound) }
+        val result = ServerBindings.from(current).bindResult(token, address)
+        return Bundle().apply {
+            putBoolean(RESULT_BOUND, result != null)
+            putBoolean(RESULT_CHANGED, result?.changed == true)
+        }
     }
 
     override fun insert(uri: Uri, values: ContentValues?): Uri? =
@@ -72,5 +77,6 @@ class ServerListProvider : ContentProvider() {
         const val EXTRA_INSTANCE = ServerListContract.EXTRA_INSTANCE
         const val EXTRA_ADDRESS = ServerListContract.EXTRA_ADDRESS
         const val RESULT_BOUND = ServerListContract.RESULT_BOUND
+        const val RESULT_CHANGED = ServerListContract.RESULT_CHANGED
     }
 }

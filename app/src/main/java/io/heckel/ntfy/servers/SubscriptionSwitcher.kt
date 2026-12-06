@@ -37,7 +37,19 @@ class SubscriptionSwitcher(
      * Subscriptions already on that address and manual subscriptions are
      * left alone.
      */
-    suspend fun switch(address: String, filter: (Subscription) -> Boolean): Result = UpSync.mutex.withLock {
+    suspend fun switch(address: String, filter: (Subscription) -> Boolean): Result =
+        UpSync.mutex.withLock { moveLocked(address, filter) }
+
+    /**
+     * The body of [switch] without taking [UpSync.mutex].
+     *
+     * [io.heckel.ntfy.up.BroadcastReceiver] already holds that lock while it
+     * handles REGISTER, and the lock is not reentrant. Moving one instance
+     * there (its server changed in the app) must reuse exactly the same
+     * rules as the manual switch: new topic, old endpoint replaced, other
+     * subscriptions untouched.
+     */
+    suspend fun moveLocked(address: String, filter: (Subscription) -> Boolean): Result {
         val normalized = ServerAddress.normalize(address)
             ?: return Result(0, 0, invalid = true)
 

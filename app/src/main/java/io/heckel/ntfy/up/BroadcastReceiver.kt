@@ -11,6 +11,7 @@ import io.heckel.ntfy.app.Application
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.db.Subscription
 import io.heckel.ntfy.servers.ServerBindings
+import io.heckel.ntfy.servers.SubscriptionSwitcher
 import io.heckel.ntfy.servers.registrationBaseUrl
 import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.util.*
@@ -61,9 +62,31 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
             // See https://github.com/binwiederhier/ntfy/issues/230 for details.
 
             UpSync.mutex.withLock {
+                // Персональный сервер instance (Wynd передаёт push_server входа)
+                // важнее адреса доставщика по умолчанию: у каждого входа может
+                // быть свой push-сервер (многосерверность, 05.12.2026).
+                val bound = ServerBindings.from(context).forToken(connectorToken)
                 val existingSubscription = repository.getSubscriptionByConnectorToken(connectorToken)
                 if (existingSubscription != null) {
                     if (existingSubscription.upAppId == appId) {
+                        // Сервер входа сменился, пока подписка уже существовала:
+                        // двигаем только этот instance. Правила те же, что у
+                        // ручной смены сервера, — новая тема и новый endpoint;
+                        // чужие подписки не трогаем (06.12.2026).
+                        if (bound != null && bound != existingSubscription.baseUrl) {
+                            val moved = SubscriptionSwitcher.from(context, repository).moveLocked(bound) {
+                                it.upConnectorToken == connectorToken
+                            }
+                            Log.d(TAG, "Subscription with connectorToken $connectorToken moves to $bound: $moved")
+                            if (moved.updated == 1) {
+                                // Новый endpoint уже отправлен внутри moveLocked.
+                                return@launch
+                            }
+                            // Старый адрес оставлять нельзя: приложение будет
+                            // думать, что переезд состоялся. Повторит REGISTER.
+                            distributor.sendRegistrationFailed(appId, connectorToken, FailedReason.NETWORK)
+                            return@launch
+                        }
                         val endpoint = topicUrlUp(existingSubscription.baseUrl, existingSubscription.topic)
                         Log.d(TAG, "Subscription with connectorToken $connectorToken exists. Sending endpoint $endpoint.")
                         distributor.sendEndpoint(appId, connectorToken, endpoint)
@@ -76,11 +99,8 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
                 }
 
                 // Add subscription
-                // Персональный сервер instance (Wynd передаёт push_server входа)
-                // важнее адреса доставщика по умолчанию: у каждого входа может
-                // быть свой push-сервер (многосерверность, 05.12.2026).
                 val baseUrl = registrationBaseUrl(
-                    bound = ServerBindings.from(context).forToken(connectorToken),
+                    bound = bound,
                     default = repository.getDefaultBaseUrl(),
                     fallback = appBaseUrlOrNull(context)
                 )
