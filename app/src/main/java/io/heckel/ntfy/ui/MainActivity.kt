@@ -3,6 +3,7 @@ package io.heckel.ntfy.ui
 import android.Manifest
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.Drawable
@@ -95,6 +96,15 @@ class MainActivity : AppCompatActivity() {
     private var workManager: WorkManager? = null // Context-dependent
     private var dispatcher: NotificationDispatcher? = null // Context-dependent
     private var appBaseUrl: String? = null // Context-dependent
+
+    // C225: проверка обновлений идёт в `Application.onCreate` в фоне, а экран
+    // читает store только в `onResume`. Слушатель prefs показывает баннер сразу
+    // после save/clear, не дожидаясь сворачивания и повторного открытия.
+    private var updateStore: UpdateStore? = null
+    private val updateListener =
+        SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+            runOnUiThread { showHideUpdateBanner() }
+        }
 
     /** Приложение в списке: пакет и его подписки UnifiedPush. */
     private class AppGroup(val appId: String, val subscriptions: List<Subscription>) {
@@ -226,12 +236,30 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // C225: проверка могла закончиться до этого onResume — тогда баннер
+        // ниже прочитает готовое значение. Если она закончится позже, экран
+        // разбудит слушатель prefs.
+        if (BuildConfig.FLAVOR == "standard") {
+            updateStore?.unlisten(updateListener)
+            UpdateStore(this).also { store ->
+                updateStore = store
+                store.listen(updateListener)
+            }
+        }
         showHideUpdateBanner()
         showHideProblemBanner()
         // Сервер по умолчанию могли сменить на экране «Серверы», а список
         // подписок при этом не меняется.
         bindServerCard()
         checkSubscriptionsMuted()
+    }
+
+    override fun onPause() {
+        // Слушатель живёт только пока экран на переднем плане: следующий
+        // onResume сам перечитает store и заново подпишется.
+        updateStore?.unlisten(updateListener)
+        updateStore = null
+        super.onPause()
     }
 
     private fun showHideUpdateBanner() {

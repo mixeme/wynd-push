@@ -1,6 +1,7 @@
 package io.heckel.ntfy.update
 
 import android.content.Context
+import android.content.SharedPreferences
 import io.heckel.ntfy.BuildConfig
 
 /**
@@ -9,6 +10,20 @@ import io.heckel.ntfy.BuildConfig
  */
 class UpdateStore(context: Context) {
     private val prefs = context.getSharedPreferences("Update", Context.MODE_PRIVATE)
+
+    /**
+     * C225: проверка обновлений идёт в фоне (`Application.onCreate`), а экран
+     * читает store в `onResume` — на холодном запуске баннер не успевал
+     * появиться, если проверка заканчивалась позже. Слушатель prefs будит
+     * экран сразу после [save]/[clear], не дожидаясь следующего `onResume`.
+     */
+    fun listen(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+    }
+
+    fun unlisten(listener: SharedPreferences.OnSharedPreferenceChangeListener) {
+        prefs.unregisterOnSharedPreferenceChangeListener(listener)
+    }
 
     fun available(): ReleaseInfo? {
         val version = prefs.getString(KEY_VERSION, null) ?: return null
