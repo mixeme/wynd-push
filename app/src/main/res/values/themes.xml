@@ -250,4 +250,14 @@
         <item name="cornerSizeBottomLeft">0dp</item>
         <item name="cornerSizeBottomRight">0dp</item>
     </style>
+
+    <!--
+      Чистая полоса прогресса: у дефолтного стиля Material 3 на правом конце
+      дорожки стоит точка (stop indicator); на экране обновления она читалась
+      как «красная точка в конце бара». Размер 0 убирает её, остальное —
+      дефолт M3.
+    -->
+    <style name="Widget.Wynd.LinearProgressIndicator" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="trackStopIndicatorSize">0dp</item>
+    </style>
 </resources>
