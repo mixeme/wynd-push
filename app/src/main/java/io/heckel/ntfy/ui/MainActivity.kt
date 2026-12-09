@@ -51,6 +51,7 @@ import io.heckel.ntfy.servers.SubscriptionSwitcher
 import io.heckel.ntfy.service.SubscriberService
 import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.update.UpdateStore
+import io.heckel.ntfy.update.UpdateThrottle
 import io.heckel.ntfy.util.Log
 import io.heckel.ntfy.util.SUBSCRIPTION_ICONS
 import io.heckel.ntfy.util.appBaseUrlOrNull
@@ -245,6 +246,9 @@ class MainActivity : AppCompatActivity() {
                 updateStore = store
                 store.listen(updateListener)
             }
+            // C230: проверка при старте процесса — не единственная; при
+            // возврате на экран спрашиваем снова, но не чаще раза в час.
+            (application as Application).scheduleUpdateCheck(UpdateThrottle.RESUME_INTERVAL_MILLIS)
         }
         showHideUpdateBanner()
         showHideProblemBanner()

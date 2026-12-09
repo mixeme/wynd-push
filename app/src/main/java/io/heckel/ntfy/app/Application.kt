@@ -7,8 +7,10 @@ import io.heckel.ntfy.BuildConfig
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.servers.KnownServers
 import io.heckel.ntfy.service.SubscriberServiceManager
+import io.heckel.ntfy.update.UpdateCheckWorker
 import io.heckel.ntfy.update.UpdateChecker
 import io.heckel.ntfy.update.UpdateStore
+import io.heckel.ntfy.update.UpdateThrottle
 import io.heckel.ntfy.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,17 +38,37 @@ class Application : Application() {
         }
         // The GitHub build updates itself; the Play build updates through the store.
         if (BuildConfig.FLAVOR == "standard") {
-            ioScope.launch {
-                val store = UpdateStore(this@Application)
-                try {
-                    // C204: найденный выпуск сохраняем, а отсутствие нового —
-                    // очищаем. Иначе после установки в store остаётся прежнее
-                    // предложение, и баннер «Вышла версия» висит вечно.
-                    val release = UpdateChecker.check()
-                    if (release != null) store.save(release) else store.clear()
-                } catch (error: Exception) {
-                    Log.d(TAG, "Update check skipped: ${error.message}")
-                }
+            scheduleUpdateCheck(UpdateThrottle.BACKGROUND_INTERVAL_MILLIS)
+            // C230: доставщик живёт резидентно, поэтому разовую проверку при
+            // старте дополняем периодической через WorkManager — она переживёт
+            // и смерть процесса, и doze.
+            UpdateCheckWorker.schedule(this)
+        }
+    }
+
+    /**
+     * Проверить GitHub на новую версию, если с прошлой проверки прошло не
+     * меньше [intervalMillis]. Вызывается при старте процесса (C230: пока
+     * проверка была только здесь, резидентный доставщик не замечал новых
+     * выпусков, пока его не перезапустишь) и из главного экрана при
+     * возврате (не чаще раза в час).
+     */
+    fun scheduleUpdateCheck(intervalMillis: Long) {
+        ioScope.launch {
+            val now = System.currentTimeMillis()
+            val prefs = getSharedPreferences(PREFS_UPDATES, MODE_PRIVATE)
+            val last = prefs.getLong(PREF_LAST_CHECK, 0)
+            if (!UpdateThrottle.shouldCheck(last, now, intervalMillis)) return@launch
+            val store = UpdateStore(this@Application)
+            try {
+                // C204: найденный выпуск сохраняем, а отсутствие нового —
+                // очищаем. Иначе после установки в store остаётся прежнее
+                // предложение, и баннер «Вышла версия» висит вечно.
+                val release = UpdateChecker.check()
+                prefs.edit().putLong(PREF_LAST_CHECK, System.currentTimeMillis()).apply()
+                if (release != null) store.save(release) else store.clear()
+            } catch (error: Exception) {
+                Log.d(TAG, "Update check skipped: ${error.message}")
             }
         }
     }
@@ -90,5 +112,7 @@ class Application : Application() {
 
     companion object {
         private const val TAG = "NtfyApplication"
+        const val PREFS_UPDATES = "Update"
+        const val PREF_LAST_CHECK = "lastCheckMillis"
     }
 }
