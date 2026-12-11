@@ -15,7 +15,9 @@ import io.heckel.ntfy.app.Application
 import io.heckel.ntfy.db.Notification
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.db.Subscription
+import io.heckel.ntfy.msg.SignalText
 import io.heckel.ntfy.util.Log
+import io.heckel.ntfy.util.decodeMessage
 import io.heckel.ntfy.util.formatNotificationTime
 import io.heckel.ntfy.util.shortUrl
 import kotlinx.coroutines.launch
@@ -104,10 +106,13 @@ class AppNotificationsActivity : AppCompatActivity() {
             val time = row.findViewById<TextView>(R.id.design_notification_time)
             val icon = row.findViewById<ImageView>(R.id.design_notification_icon)
 
-            // Заголовок может быть пустым (например, сообщение без title):
-            // тогда главной строкой становится текст, а вторая строка не нужна.
-            title.text = notification.title.ifBlank { notification.message }
-            text.text = if (notification.title.isBlank()) "" else notification.message
+            // UnifiedPush-сигнал приходит байтовым телом (base64): внутри —
+            // JSON с title/body. Показываем расшифрованные поля, иначе в
+            // списке виден сырой base64-блоб (C231).
+            val decoded = decodeMessage(notification)
+            val (shownTitle, shownBody) = SignalText.display(notification.title, notification.message, decoded)
+            title.text = shownTitle.ifBlank { shownBody }
+            text.text = if (shownTitle.isBlank()) "" else shownBody
             text.visibility = if (text.text.isBlank()) View.GONE else View.VISIBLE
 
             time.text = formatNotificationTime(this, notification.timestamp)
