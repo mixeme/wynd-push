@@ -49,6 +49,7 @@ class ServerConfirmActivity : AppCompatActivity() {
 
         val action = intent.action
         val address = ServerAddress.normalize(intent.getStringExtra(ServerListContract.EXTRA_ADDRESS))
+        val instanceExtra = intent.getStringExtra(ServerListContract.EXTRA_INSTANCE)
         val activate = when (action) {
             ServerListContract.ACTION_ACTIVATE -> true
             ServerListContract.ACTION_ENSURE -> false
@@ -72,7 +73,7 @@ class ServerConfirmActivity : AppCompatActivity() {
         val trusted = TrustedCaller(TrustedCaller.pinnedCertificates(this))
             .isTrusted(callingPackage, ::packageSignatures)
         if (trusted) {
-            applyTrusted(address, activate, callingPackage)
+            applyTrusted(address, activate, callingPackage, instanceExtra)
             return
         }
 
@@ -119,7 +120,7 @@ class ServerConfirmActivity : AppCompatActivity() {
             headingView.setText(R.string.server_confirm_activate_heading)
             textView.setText(R.string.server_confirm_activate_text_app)
             actionButton.setText(R.string.server_confirm_activate_button)
-            actionButton.setOnClickListener { activate(address, caller) }
+            actionButton.setOnClickListener { activate(address, caller, instanceExtra) }
         } else if (previous == address) {
             headingView.setText(R.string.server_confirm_activate_heading)
             textView.setText(R.string.server_confirm_already_active)
@@ -141,13 +142,17 @@ class ServerConfirmActivity : AppCompatActivity() {
      * тостов. Wynd перечитывает состояние сам и объясняет результат своими
      * подсказками; при частичном сбое подписки доделывает повтор.
      */
-    private fun applyTrusted(address: String, activate: Boolean, caller: String?) {
+    private fun applyTrusted(address: String, activate: Boolean, caller: String?, instanceExtra: String?) {
         val context = applicationContext
         lifecycleScope.launch(Dispatchers.IO) {
             if (!activate) {
                 knownServers.ensure(address)
             } else if (caller != null) {
-                val result = appSwitcher.switch(address) { it.upAppId == caller }
+                val result = if (instanceExtra != null && instanceExtra.isNotBlank()) {
+                    appSwitcher.switch(address) { it.upConnectorToken == instanceExtra }
+                } else {
+                    appSwitcher.switch(address) { it.upAppId == caller }
+                }
                 if (!result.invalid && result.failed == 0) {
                     knownServers.activate(address)
                 }
@@ -181,7 +186,7 @@ class ServerConfirmActivity : AppCompatActivity() {
      * сервером по умолчанию. Неизвестное — прежний путь, переключение всего
      * доставщика.
      */
-    private fun activate(address: String, caller: String?) {
+    private fun activate(address: String, caller: String?, instanceExtra: String? = null) {
         val context = applicationContext
         lifecycleScope.launch(Dispatchers.IO) {
             val message: Int? = if (caller == null) {
@@ -192,7 +197,11 @@ class ServerConfirmActivity : AppCompatActivity() {
                     null -> R.string.server_confirm_changed
                 }
             } else {
-                val result = appSwitcher.switch(address) { it.upAppId == caller }
+                val result = if (instanceExtra != null && instanceExtra.isNotBlank()) {
+                    appSwitcher.switch(address) { it.upConnectorToken == instanceExtra }
+                } else {
+                    appSwitcher.switch(address) { it.upAppId == caller }
+                }
                 when {
                     result.invalid -> R.string.server_confirm_invalid
                     result.failed > 0 -> R.string.server_confirm_partial
