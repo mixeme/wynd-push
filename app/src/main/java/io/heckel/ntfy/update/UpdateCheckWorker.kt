@@ -26,7 +26,7 @@ class UpdateCheckWorker(context: Context, params: WorkerParameters) : CoroutineW
         val store = UpdateStore(app)
         return try {
             val release = UpdateChecker.check()
-            if (release != null) store.save(release) else store.clear()
+            if (release != null) { store.save(release); if (io.heckel.ntfy.BuildConfig.FLAVOR == "standard") UpdateNotifier.notifyIfNew(applicationContext, release) } else store.clear()
             Result.success()
         } catch (error: Exception) {
             Log.d(TAG, "Periodic update check skipped: ${error.message}")

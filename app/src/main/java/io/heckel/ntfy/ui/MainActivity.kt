@@ -50,6 +50,8 @@ import io.heckel.ntfy.servers.KnownServers
 import io.heckel.ntfy.servers.SubscriptionSwitcher
 import io.heckel.ntfy.service.SubscriberService
 import io.heckel.ntfy.service.SubscriberServiceManager
+import io.heckel.ntfy.update.NewsSeen
+import io.heckel.ntfy.update.ReleaseNotes
 import io.heckel.ntfy.update.UpdateStore
 import io.heckel.ntfy.update.UpdateThrottle
 import io.heckel.ntfy.util.Log
@@ -90,6 +92,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var appsFooter: View
     private lateinit var problemBanner: View
     private lateinit var updateBanner: View
+    private lateinit var newsBanner: View
 
     // Other stuff
     private lateinit var knownServers: KnownServers
@@ -166,6 +169,17 @@ class MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.design_apps_update_later).setOnClickListener { updateBanner.visibility = View.GONE }
         findViewById<View>(R.id.design_apps_update_now).setOnClickListener {
             startActivity(Intent(this, UpdateActivity::class.java))
+        }
+        // Баннер «Что нового»: появляется, пока свежую запись не открыли.
+        newsBanner = findViewById(R.id.design_apps_news)
+        findViewById<View>(R.id.design_apps_news_dismiss).setOnClickListener {
+            newsBanner.visibility = View.GONE
+            val notes = try { assets.open("whatsnew.md").bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
+            val latest = ReleaseNotes.latestVersion(notes)
+            if (latest.isNotEmpty()) NewsSeen.markSeen(this, latest)
+        }
+        findViewById<View>(R.id.design_apps_news_open).setOnClickListener {
+            startActivity(Intent(this, WhatsNewActivity::class.java))
         }
 
         // Update main list based on viewModel (& its datasource/livedata)
@@ -251,6 +265,7 @@ class MainActivity : AppCompatActivity() {
             (application as Application).scheduleUpdateCheck(UpdateThrottle.RESUME_INTERVAL_MILLIS)
         }
         showHideUpdateBanner()
+        showHideNewsBanner()
         showHideProblemBanner()
         // Сервер по умолчанию могли сменить на экране «Серверы», а список
         // подписок при этом не меняется.
@@ -275,6 +290,17 @@ class MainActivity : AppCompatActivity() {
         findViewById<TextView>(R.id.design_apps_update_text).text =
             getString(R.string.main_banner_update_text, release.version)
         updateBanner.visibility = View.VISIBLE
+    }
+    private fun showHideNewsBanner() {
+        val notes = try { assets.open("whatsnew.md").bufferedReader().use { it.readText() } } catch (_: Exception) { "" }
+        val latest = ReleaseNotes.latestVersion(notes)
+        if (latest.isEmpty() || !NewsSeen.hasUnseen(this, latest)) {
+            newsBanner.visibility = View.GONE
+            return
+        }
+        findViewById<TextView>(R.id.design_apps_news_text).text =
+            getString(R.string.main_banner_news_text, latest)
+        newsBanner.visibility = View.VISIBLE
     }
 
     /**

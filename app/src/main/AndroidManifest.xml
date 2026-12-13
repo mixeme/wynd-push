@@ -87,6 +87,14 @@
                     android:value=".ui.MainActivity"/>
         </activity>
 
+        <!-- «Что нового» — история версий . -->
+        <activity
+                android:name=".ui.WhatsNewActivity"
+                android:parentActivityName=".ui.MainActivity">
+            <meta-data
+                    android:name="android.support.PARENT_ACTIVITY"
+                    android:value=".ui.MainActivity"/>
+        </activity>
         <!-- Servers: known addresses, the default one and manual adding (redesign, 03.12.2026) -->
         <activity
                 android:name=".ui.ServersActivity"

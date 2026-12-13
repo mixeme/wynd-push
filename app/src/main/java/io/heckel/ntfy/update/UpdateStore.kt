@@ -61,6 +61,11 @@ class UpdateStore(context: Context) {
             .remove(KEY_PAGE_URL).remove(KEY_SHA256).remove(KEY_NOTES).apply()
     }
 
+    fun lastNotifiedVersionCode(): Long = prefs.getLong(KEY_NOTIFIED, 0L)
+    fun markNotified(code: Long) {
+        prefs.edit().putLong(KEY_NOTIFIED, code).apply()
+    }
+
     internal companion object {
         const val KEY_VERSION = "version"
         const val KEY_CODE = "versionCode"
@@ -68,6 +73,7 @@ class UpdateStore(context: Context) {
         const val KEY_PAGE_URL = "pageUrl"
         const val KEY_SHA256 = "sha256"
         const val KEY_NOTES = "notes"
+        const val KEY_NOTIFIED = "notifiedVersionCode"
 
         /**
          * Баннер обновления нужен только для версии новее установленной.

@@ -697,4 +697,6 @@
     <string name="main_banner_close">Close</string>
     <string name="server_add_address_hint">Server address</string>
     <string name="server_add_address_example" translatable="false">https://push.example.ru</string>
+    <string name="main_banner_news_text">What\'s new in Wynd Push %1$s</string>
+    <string name="main_banner_news_button">Open</string>
 </resources>

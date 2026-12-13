@@ -631,4 +631,6 @@
     <string name="main_banner_close">Закрыть</string>
     <string name="server_add_address_hint">Адрес сервера</string>
     <string name="server_add_address_example" translatable="false">https://push.example.ru</string>
+    <string name="main_banner_news_text">Что нового в Wynd Push %1$s</string>
+    <string name="main_banner_news_button">Открыть</string>
 </resources>

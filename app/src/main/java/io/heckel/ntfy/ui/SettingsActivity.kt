@@ -13,7 +13,6 @@ import io.heckel.ntfy.BuildConfig
 import io.heckel.ntfy.R
 import io.heckel.ntfy.db.Repository
 import io.heckel.ntfy.servers.KnownServers
-import io.heckel.ntfy.update.ReleaseNotes
 import io.heckel.ntfy.util.Log
 import io.heckel.ntfy.util.copyToClipboard
 import io.heckel.ntfy.util.formatDateShort
@@ -59,7 +58,9 @@ class SettingsActivity : AppCompatActivity(), NotificationFragment.NotificationS
         findViewById<View>(R.id.design_settings_version_row).setOnClickListener {
             copyToClipboard(this, "Wynd Push version", versionText())
         }
-        findViewById<View>(R.id.design_settings_whats_new_row).setOnClickListener { showWhatsNew() }
+        findViewById<View>(R.id.design_settings_whats_new_row).setOnClickListener {
+            startActivity(Intent(this, WhatsNewActivity::class.java))
+        }
         findViewById<View>(R.id.design_settings_license_row).setOnClickListener { showLicense() }
     }
 
@@ -139,21 +140,6 @@ class SettingsActivity : AppCompatActivity(), NotificationFragment.NotificationS
         repository.setDarkMode(mode)
         AppCompatDelegate.setDefaultNightMode(mode)
         bind()
-    }
-
-    /** Заметки установленной версии — тот же файл, что уходит в описание выпуска. */
-    private fun showWhatsNew() {
-        try {
-            val notes = assets.open(WHATSNEW_ASSET).bufferedReader().use { it.readText() }
-            val version = BuildConfig.VERSION_NAME.removeSuffix("-debug")
-            MaterialAlertDialogBuilder(this)
-                .setTitle(R.string.settings_whats_new)
-                .setMessage(ReleaseNotes.currentVersion(notes, version))
-                .setPositiveButton(R.string.server_confirm_close, null)
-                .show()
-        } catch (e: Exception) {
-            Log.w(TAG, "Release notes are not bundled", e)
-        }
     }
 
     private fun showLicense() {

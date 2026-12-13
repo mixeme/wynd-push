@@ -7,6 +7,7 @@ package io.heckel.ntfy.update
  * (C205).
  */
 object ReleaseNotes {
+    data class VersionNotes(val version: String, val notes: String)
     private val link = Regex("\\[([^\\]]+)]\\(([^)]+)\\)")
     private val bold = Regex("\\*\\*(.+?)\\*\\*")
     private val code = Regex("`([^`]+)`")
@@ -39,6 +40,33 @@ object ReleaseNotes {
         .replace(code, "$1")
 
     private val versionHeading = Regex("(?m)^##\\s+(\\S+)\\s*$")
+
+    fun allVersions(text: String): List<VersionNotes> {
+        val result = mutableListOf<VersionNotes>()
+        val lines = text.split("\n")
+        var currentVersion: String? = null
+        val body = mutableListOf<String>()
+        fun flush() {
+            if (currentVersion != null) {
+                result.add(VersionNotes(currentVersion!!, plain(body.joinToString("\n")).trim()))
+            }
+            body.clear()
+        }
+        for (line in lines) {
+            val m = versionHeading.find(line)
+            if (m != null) {
+                flush()
+                currentVersion = m.groupValues[1]
+            } else if (currentVersion != null) {
+                body.add(line)
+            }
+        }
+        flush()
+        return result
+    }
+
+    /** Первая версия в файле (свежее сверху) — для баннера «Что нового». */
+    fun latestVersion(text: String): String = versionHeading.find(text)?.groupValues?.get(1).orEmpty()
 
     /**
      * Раздел `## <version>` из whatsnew.md — заметки установленной версии

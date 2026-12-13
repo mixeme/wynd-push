@@ -10,6 +10,7 @@ import io.heckel.ntfy.service.SubscriberServiceManager
 import io.heckel.ntfy.update.UpdateCheckWorker
 import io.heckel.ntfy.update.UpdateChecker
 import io.heckel.ntfy.update.UpdateStore
+import io.heckel.ntfy.update.UpdateNotifier
 import io.heckel.ntfy.update.UpdateThrottle
 import io.heckel.ntfy.util.Log
 import kotlinx.coroutines.CoroutineScope
@@ -19,6 +20,8 @@ import kotlinx.coroutines.launch
 
 class Application : Application() {
     val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Volatile var foregroundActivities: Int = 0
+    val isForeground: Boolean get() = foregroundActivities > 0
 
     val repository by lazy {
         val repository = Repository.getInstance(applicationContext)
@@ -30,6 +33,15 @@ class Application : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        registerActivityLifecycleCallbacks(object : ActivityLifecycleCallbacks {
+            override fun onActivityCreated(a: android.app.Activity, b: android.os.Bundle?) {}
+            override fun onActivityStarted(a: android.app.Activity) { foregroundActivities++ }
+            override fun onActivityResumed(a: android.app.Activity) {}
+            override fun onActivityPaused(a: android.app.Activity) {}
+            override fun onActivityStopped(a: android.app.Activity) { if (foregroundActivities > 0) foregroundActivities-- }
+            override fun onActivitySaveInstanceState(a: android.app.Activity, b: android.os.Bundle) {}
+            override fun onActivityDestroyed(a: android.app.Activity) {}
+        })
         registerNetworkCallback()
         ioScope.launch {
             // Migrate servers that existed before the known-address list.
@@ -66,7 +78,10 @@ class Application : Application() {
                 // предложение, и баннер «Вышла версия» висит вечно.
                 val release = UpdateChecker.check()
                 prefs.edit().putLong(PREF_LAST_CHECK, System.currentTimeMillis()).apply()
-                if (release != null) store.save(release) else store.clear()
+                if (release != null) {
+                    store.save(release)
+                    if (BuildConfig.FLAVOR == "standard") UpdateNotifier.notifyIfNew(this@Application, release)
+                } else store.clear()
             } catch (error: Exception) {
                 Log.d(TAG, "Update check skipped: ${error.message}")
             }
