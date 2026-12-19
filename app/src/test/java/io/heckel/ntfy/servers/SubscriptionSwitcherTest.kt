@@ -5,6 +5,8 @@ import io.heckel.ntfy.db.Subscription
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -191,5 +193,65 @@ class SubscriptionSwitcherTest {
         assertEquals("https://old.example.net", store.items[1].baseUrl)
         assertEquals("uptwo", store.items[1].topic)
         assertEquals("https://new.example.net/upnew?up=1", sender.sent.single().endpoint)
+    }
+
+    @Test
+    fun oldSubscriptionWithoutTokenIsMovedByAppIdFallback() = runBlocking {
+        // Старая подписка (до права токена, C229): upConnectorToken == null.
+        val store = MemorySubscriptionStore(
+            mutableListOf(
+                subscription(1, "https://old.example.net", "upold", "com.example.app", null)
+            )
+        )
+        val sender = RecordingSender()
+        val switcher = SubscriptionSwitcher(subscriptions = store, endpointSender = sender)
+        // Прямой фильтр по instance токену ничего не находит.
+        val byToken = switcher.switch("https://new.example.net") { s: Subscription -> s.upConnectorToken == "some-token" }
+        assertEquals(0, byToken.updated)
+        assertEquals("https://old.example.net", store.items[0].baseUrl)
+
+        // Fallback по appId переводит подписку.
+        val byAppId = switcher.switch("https://new.example.net") { s: Subscription -> s.upAppId == "com.example.app" }
+        assertEquals(1, byAppId.updated)
+        assertEquals(0, byAppId.failed)
+        assertFalse(byAppId.invalid)
+        assertEquals("https://new.example.net", store.items[0].baseUrl)
+        assertNotNull(store.items[0].topic)
+        assertNotEquals("upold", store.items[0].topic)
+        // Токена нет — endpoint не отправляли, приложение перерегистрируется.
+        assertTrue(sender.sent.isEmpty())
+    }
+
+    @Test
+    fun otherInstancesConnectorTokenIsNotMoved() = runBlocking {
+        // Два входа одного приложения с разными токенами.
+        val store = MemorySubscriptionStore(
+            mutableListOf(
+                subscription(1, "https://old.example.net", "upone", "com.example.app", "token-1"),
+                subscription(2, "https://old.example.net", "uptwo", "com.example.app", "token-2")
+            )
+        )
+        val sender = RecordingSender()
+        val switcher = SubscriptionSwitcher(subscriptions = store, endpointSender = sender)
+        val result = switcher.switch("https://new.example.net") { it.upConnectorToken == "token-1" }
+        assertEquals(1, result.updated)
+        assertEquals("https://new.example.net", store.items[0].baseUrl)
+        assertEquals("uptwo", store.items[1].topic)
+        assertEquals("https://old.example.net", store.items[1].baseUrl)
+    }
+
+    @Test
+    fun noMatchingSubscriptionMeansNothingMoved() = runBlocking {
+        val store = MemorySubscriptionStore(
+            mutableListOf(subscription(1, "https://old.example.net", "upold", "com.example.app", "token"))
+        )
+        val sender = RecordingSender()
+        val switcher = SubscriptionSwitcher(subscriptions = store, endpointSender = sender)
+        val result = switcher.switch("https://new.example.net") { it.upAppId == "com.other.app" }
+        assertEquals(0, result.updated)
+        assertEquals(0, result.failed)
+        assertFalse(result.invalid)
+        assertEquals("https://old.example.net", store.items[0].baseUrl)
+        assertTrue(sender.sent.isEmpty())
     }
 }

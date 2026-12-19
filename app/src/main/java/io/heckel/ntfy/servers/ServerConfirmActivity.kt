@@ -148,11 +148,7 @@ class ServerConfirmActivity : AppCompatActivity() {
             if (!activate) {
                 knownServers.ensure(address)
             } else if (caller != null) {
-                val result = if (instanceExtra != null && instanceExtra.isNotBlank()) {
-                    appSwitcher.switch(address) { it.upConnectorToken == instanceExtra }
-                } else {
-                    appSwitcher.switch(address) { it.upAppId == caller }
-                }
+                val result = switchKnownOrFallback(address, instanceExtra, caller)
                 if (!result.invalid && result.failed == 0) {
                     knownServers.activate(address)
                 }
@@ -197,14 +193,11 @@ class ServerConfirmActivity : AppCompatActivity() {
                     null -> R.string.server_confirm_changed
                 }
             } else {
-                val result = if (instanceExtra != null && instanceExtra.isNotBlank()) {
-                    appSwitcher.switch(address) { it.upConnectorToken == instanceExtra }
-                } else {
-                    appSwitcher.switch(address) { it.upAppId == caller }
-                }
+                val result = switchKnownOrFallback(address, instanceExtra, caller)
                 when {
                     result.invalid -> R.string.server_confirm_invalid
                     result.failed > 0 -> R.string.server_confirm_partial
+                    result.updated == 0 -> R.string.server_confirm_not_found
                     else -> {
                         knownServers.activate(address)
                         null
@@ -224,5 +217,31 @@ class ServerConfirmActivity : AppCompatActivity() {
     private fun finishWithResult(address: String) {
         setResult(RESULT_OK, Intent().putExtra(ServerListContract.EXTRA_ADDRESS, address))
         finish()
+    }
+
+    /**
+     * C243: смена сервера уведомлений из Wynd не находила старые подписки,
+     * созданные до права токена (C229): у них `upConnectorToken` пуст или чужой,
+     * фильтр `upConnectorToken == instanceExtra` давал `updated=0`, и доставщик
+     * молчал.
+     *
+     * Каскад fallback'ов:
+     * 1) по `instanceExtra` (токен вызывающего приложения);
+     * 2) по `upAppId == caller` — все подписки вызывающего приложения на любом сервере;
+     * 3) не найдено — `updated == 0`, сообщение показывается вызывающим.
+     */
+    private suspend fun switchKnownOrFallback(
+        address: String,
+        instanceExtra: String?,
+        caller: String?
+    ): SubscriptionSwitcher.Result {
+        val attempt = if (instanceExtra != null && instanceExtra.isNotBlank()) {
+            appSwitcher.switch(address) { it.upConnectorToken == instanceExtra }
+        } else {
+            appSwitcher.switch(address) { it.upAppId == caller }
+        }
+        if (attempt.updated > 0 || instanceExtra == null || !instanceExtra.isNotBlank()) return attempt
+        // Fallback: старые подписки без токена — переводим все подписки вызывающего.
+        return appSwitcher.switch(address) { it.upAppId == caller }
     }
 }

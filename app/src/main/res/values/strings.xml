@@ -645,6 +645,7 @@
     <string name="server_confirm_partial">Not all subscriptions were re-registered. Repeat the switch.</string>
     <string name="server_confirm_already_active">This server is already in use.</string>
     <string name="server_confirm_invalid">Invalid server address</string>
+    <string name="server_confirm_not_found">No subscriptions found for this server</string>
 
     <!-- Self-update (GitHub build, step 5) -->
     <string name="main_banner_update_text">Version %1$s is available</string>

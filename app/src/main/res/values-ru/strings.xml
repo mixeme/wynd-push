@@ -573,6 +573,7 @@
     <string name="server_confirm_partial">Не все подписки удалось перерегистрировать. Повторите переключение.</string>
     <string name="server_confirm_already_active">Этот сервер уже используется.</string>
     <string name="server_confirm_invalid">Неверный адрес сервера</string>
+    <string name="server_confirm_not_found">Подписки на этот сервер не найдены</string>
 
     <!-- Самообновление (сборка GitHub, шаг 5) -->
     <string name="main_banner_update_text">Вышла версия %1$s</string>

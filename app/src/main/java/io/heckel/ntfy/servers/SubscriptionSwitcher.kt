@@ -55,7 +55,9 @@ class SubscriptionSwitcher(
 
         val targets = subscriptions.list().filter { subscription ->
             subscription.upAppId != null &&
-                subscription.upConnectorToken != null &&
+                // C243: у подписки, созданной до права токена (C229), токена нет.
+                // Такую строку всё равно переводим: приложение перерегистрируется
+                // (REGISTER) и получит endpoint на новом сервере.
                 subscription.baseUrl != normalized &&
                 filter(subscription)
         }
@@ -64,7 +66,7 @@ class SubscriptionSwitcher(
         var failed = 0
         targets.forEach { subscription ->
             val appId = subscription.upAppId ?: return@forEach
-            val connectorToken = subscription.upConnectorToken ?: return@forEach
+            val connectorToken = subscription.upConnectorToken
             val topic = newTopic()
             val changed = subscription.copy(
                 baseUrl = normalized,
@@ -79,6 +81,7 @@ class SubscriptionSwitcher(
                 failed++
                 return@forEach
             }
+            if (connectorToken == null) return@forEach
             try {
                 endpointSender.send(appId, connectorToken, topicUrlUp(normalized, topic))
             } catch (_: Exception) {
