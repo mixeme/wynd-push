@@ -17,8 +17,14 @@ import com.google.gson.JsonSyntaxException
  * бросает UnsupportedOperationException.
  */
 object SignalText {
-    fun display(rawTitle: String, rawMessage: String, decoded: String): Pair<String, String> {
+    /**
+     * C241*: содержимое без расшифровки скрываем — в списке вместо сырого
+     * шифротекста заглушка. Заглушку передаёт экран (ресурс в unit-тестах
+     * недоступен).
+     */
+    fun display(rawTitle: String, rawMessage: String, decoded: String, placeholder: String): Pair<String, String> {
         val signal = parse(decoded)
+        val readable = signal.first.isNotBlank() || signal.second.isNotBlank() || isReadableText(decoded)
         val title = rawTitle.ifBlank { signal.first }
         val body = when {
             rawTitle.isNotBlank() -> decoded
@@ -27,7 +33,24 @@ object SignalText {
         }
         val shownTitle = title.ifBlank { decoded.ifBlank { rawMessage } }
         val shownBody = if (shownTitle == body) "" else body
+        if (!readable) {
+            // Нечитаемое содержимое (шифротекст) — скрываем, заглушка вместо него.
+            return Pair(rawTitle.ifBlank { placeholder }, "")
+        }
         return Pair(shownTitle, shownBody)
+    }
+
+    /** Текст читается человеком: без управляющих символов и замен U+FFFD. */
+    fun isReadableText(text: String): Boolean {
+        if (text.isBlank()) return false
+        for (code in text) {
+            if (code == '\uFFFD') return false
+            val type = Character.getType(code.code.toInt())
+            if (type == Character.CONTROL.toInt() || type == Character.FORMAT.toInt() ||
+                type == Character.PRIVATE_USE.toInt() || type == Character.UNASSIGNED.toInt()
+            ) return false
+        }
+        return true
     }
 
     fun parse(decoded: String): Pair<String, String> {

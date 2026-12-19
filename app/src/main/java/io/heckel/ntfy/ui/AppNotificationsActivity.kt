@@ -108,9 +108,11 @@ class AppNotificationsActivity : AppCompatActivity() {
 
             // UnifiedPush-сигнал приходит байтовым телом (base64): внутри —
             // JSON с title/body. Показываем расшифрованные поля, иначе в
-            // списке виден сырой base64-блоб (C231).
+            // списке виден сырой base64-блоб (C231). Шифротекст без
+            // расшифровки скрываем заглушкой (C241*).
             val decoded = decodeMessage(notification)
-            val (shownTitle, shownBody) = SignalText.display(notification.title, notification.message, decoded)
+            val placeholder = getString(R.string.notification_ciphertext_placeholder)
+            val (shownTitle, shownBody) = SignalText.display(notification.title, notification.message, decoded, placeholder)
             title.text = shownTitle.ifBlank { shownBody }
             text.text = if (shownTitle.isBlank()) "" else shownBody
             text.visibility = if (text.text.isBlank()) View.GONE else View.VISIBLE
