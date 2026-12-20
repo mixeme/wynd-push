@@ -74,9 +74,18 @@ object DownloadManager {
 
     fun cancel(context: Context, id: String) {
         val workManager = WorkManager.getInstance(context)
-        val workName = DOWNLOAD_WORK_ATTACHMENT_NAME_PREFIX + id
-        Log.d(TAG, "Cancelling attachment download for notification $id, work: $workName")
-        workManager.cancelUniqueWork(workName)
+        // Отмена «Отмена» скачивания должна остановить все работы уведомления:
+        // аттач, иконку и цепочку BOTH (аттач + иконка). Иначе скачивание
+        // продолжается после нажатия «Отмена» (P2 #2).
+        val workNames = listOf(
+            DOWNLOAD_WORK_ATTACHMENT_NAME_PREFIX,
+            DOWNLOAD_WORK_ICON_NAME_PREFIX,
+            DOWNLOAD_WORK_BOTH_NAME_PREFIX)
+        for (prefix in workNames) {
+            val workName = prefix + id
+            Log.d(TAG, "Cancelling download work for notification $id, work: $workName")
+            workManager.cancelUniqueWork(workName)
+        }
     }
 }
 

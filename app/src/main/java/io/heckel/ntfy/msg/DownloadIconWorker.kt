@@ -61,6 +61,13 @@ class DownloadIconWorker(private val context: Context, params: WorkerParameters)
         return Result.success()
     }
 
+    override fun onStopped() {
+        // Работа остановлена (пользователь нажал «Отмена» или WorkManager
+        // отменил задачу): удаляем частично загруженный файл иконки из кэша.
+        maybeDeleteFile()
+        super.onStopped()
+    }
+
     private suspend fun downloadIcon(iconFile: File) {
         val iconUrl = icon.url!! // Validated in doWork()
         Log.d(TAG, "Downloading icon from $iconUrl")

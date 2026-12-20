@@ -243,6 +243,14 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
                     return@launch
                 }
 
+                // UNREGISTER может прийти от любого приложения: удаляем только свою подписку.
+                // Иначе угаданный connectorToken удалит подписку чужого приложения (P2 #5).
+                val callingAppId = intent.getStringExtra(EXTRA_APPLICATION)
+                if (callingAppId != null && callingAppId != existingSubscription.upAppId) {
+                    Log.w(TAG, "UNREGISTER for app $callingAppId targets subscription of ${existingSubscription.upAppId}")
+                    return@launch
+                }
+
                 // Remove subscription
                 Log.d(TAG, "Removing subscription ${existingSubscription.id} with connectorToken $connectorToken")
                 repository.removeSubscription(existingSubscription)

@@ -57,6 +57,13 @@ class DownloadAttachmentWorker(private val context: Context, params: WorkerParam
         return Result.success()
     }
 
+    override fun onStopped() {
+        // Работа остановлена (пользователь нажал «Отмена» или WorkManager
+        // отменил задачу): удаляем частично загруженный файл из кэша.
+        maybeDeleteFile()
+        super.onStopped()
+    }
+
     private suspend fun downloadAttachment(userAction: Boolean) {
         Log.d(TAG, "Downloading attachment from ${attachment.url}")
 

@@ -45,7 +45,7 @@ class ServerBindings(
     fun bindResult(token: String, address: String): BindResult? {
         if (!validToken(token)) return null
         val normalized = ServerAddress.normalize(address) ?: return null
-        val current = read()
+        val current = read() ?: mutableMapOf()
         val previous = current[token]
         current[token] = normalized
         write(current)
@@ -54,22 +54,24 @@ class ServerBindings(
 
     fun forToken(token: String): String? {
         if (!validToken(token)) return null
-        return read()[token]
+        return read()?.get(token)
     }
 
     fun remove(token: String) {
-        val current = read()
+        val current = read() ?: mutableMapOf()
         if (current.remove(token) != null) write(current)
     }
 
-    private fun read(): MutableMap<String, String> {
+    private fun read(): MutableMap<String, String>? {
         val raw = store.getString(KEY) ?: return mutableMapOf()
         return try {
             val type = object : TypeToken<Map<String, String>>() {}.type
-            gson.fromJson<Map<String, String>>(raw, type)?.toMutableMap() ?: mutableMapOf()
+            gson.fromJson<Map<String, String>>(raw, type)?.toMutableMap()
         } catch (_: Exception) {
-            // A broken preference must not prevent registration: use the default.
-            mutableMapOf()
+            // Битый JSON привязок — не молча отдаём сервер по умолчанию:
+            // регистрация ушла бы на чужой адрес. Возвращаем null,
+            // вызывающий должен отклонить регистрацию с INTERNAL_ERROR (P2 #6).
+            null
         }
     }
 
