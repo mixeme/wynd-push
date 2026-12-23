@@ -220,28 +220,33 @@ class ServerConfirmActivity : AppCompatActivity() {
     }
 
     /**
-     * C243: смена сервера уведомлений из Wynd не находила старые подписки,
-     * созданные до права токена (C229): у них `upConnectorToken` пуст или чужой,
-     * фильтр `upConnectorToken == instanceExtra` давал `updated=0`, и доставщик
-     * молчал.
+     * C243 + C229: смена сервера уведомлений из Wynd передаёт `instanceExtra`
+     * (instance выбранного входа), поэтому переводим только его подписку.
      *
-     * Каскад fallback'ов:
-     * 1) по `instanceExtra` (токен вызывающего приложения);
-     * 2) по `upAppId == caller` — все подписки вызывающего приложения на любом сервере;
-     * 3) не найдено — `updated == 0`, сообщение показывается вызывающим.
+     * Раньше при `updated == 0` срабатывал fallback по `upAppId == caller` —
+     * он двигал **все** подписки всех входов Wynd (C229, живой прогон OPPO
+     * 23.12: 4 подписки, включая вход прода). Для старых подписок без токена
+     * (C243) fallback нужен только тогда, когда вход не назван: тогда
+     * `instanceExtra` пуст, и переводим подписки вызывающего приложения.
+     * Когда вход назван, но подписка не найдена, возвращаем `updated == 0`:
+     * Wynd покажет «не найдено» и перерегистрирует этот вход заново.
      */
     private suspend fun switchKnownOrFallback(
         address: String,
         instanceExtra: String?,
         caller: String?
-    ): SubscriptionSwitcher.Result {
-        val attempt = if (instanceExtra != null && instanceExtra.isNotBlank()) {
-            appSwitcher.switch(address) { it.upConnectorToken == instanceExtra }
-        } else {
-            appSwitcher.switch(address) { it.upAppId == caller }
-        }
-        if (attempt.updated > 0 || instanceExtra == null || !instanceExtra.isNotBlank()) return attempt
-        // Fallback: старые подписки без токена — переводим все подписки вызывающего.
-        return appSwitcher.switch(address) { it.upAppId == caller }
-    }
+    ): SubscriptionSwitcher.Result = appSwitcher.switch(address, selectSwitchPredicate(instanceExtra, caller))
+}
+
+/**
+ * Фильтр подписок для смены сервера из Wynd: если вход назван (`instanceExtra`),
+ * двигаем только его подписку; если нет — подписки вызывающего приложения.
+ * Вынесен из Activity, чтобы правило C229 проверялось модульным тестом.
+ */
+fun selectSwitchPredicate(
+    instanceExtra: String?,
+    caller: String?
+): (io.heckel.ntfy.db.Subscription) -> Boolean = when {
+    instanceExtra != null && instanceExtra.isNotBlank() -> { s -> s.upConnectorToken == instanceExtra }
+    else -> { s -> s.upAppId == caller }
 }
