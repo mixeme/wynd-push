@@ -41,6 +41,16 @@ jobs:
           set -euo pipefail
           version=$(sed -n 's/^versionName=//p' version.properties | tr -d '\r')
           test "$GITHUB_REF_NAME" = "push-v$version"
+      - name: Check whatsnew version
+        # Верхний раздел whatsnew.md — версия тега: без раздела «Подпись»
+        # откажет уже после сборки (случай push-v0.1.13, 2026-12-24).
+        if: startsWith(github.ref, 'refs/tags/push-v')
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^versionName=//p' version.properties | tr -d '\r')
+          headline=$(grep -m1 '^## ' whatsnew.md | sed 's/^## //' | tr -d '\r')
+          test "$headline" = "$version"
       - name: Test, lint and build
         shell: bash
         run: |
