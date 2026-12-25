@@ -149,7 +149,8 @@ class ServerConfirmActivity : AppCompatActivity() {
                 knownServers.ensure(address)
             } else if (caller != null) {
                 val result = switchKnownOrFallback(address, instanceExtra, caller)
-                if (!result.invalid && result.failed == 0 && result.updated > 0) {
+                if (!result.invalid && result.failed == 0 &&
+                    (result.updated > 0 || instanceExtra.isNullOrBlank() || knownServers.active() == null)) {
                     knownServers.activate(address)
                 }
             } else {
@@ -197,7 +198,7 @@ class ServerConfirmActivity : AppCompatActivity() {
                 when {
                     result.invalid -> R.string.server_confirm_invalid
                     result.failed > 0 -> R.string.server_confirm_partial
-                    result.updated == 0 -> R.string.server_confirm_not_found
+                    result.updated == 0 && knownServers.active() != null -> R.string.server_confirm_not_found
                     else -> {
                         knownServers.activate(address)
                         null
