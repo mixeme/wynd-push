@@ -23,7 +23,8 @@ import kotlinx.coroutines.sync.withLock
 class SubscriptionSwitcher(
     private val subscriptions: ServerSwitcher.SubscriptionStore,
     private val endpointSender: ServerSwitcher.EndpointSender,
-    private val newTopic: () -> String = { UpTopic.new() }
+    private val newTopic: () -> String = { UpTopic.new() },
+    private val onMoved: (String, String, String) -> Unit = { _, _, _ -> }
 ) {
     data class Result(
         val updated: Int,
@@ -82,6 +83,7 @@ class SubscriptionSwitcher(
                 return@forEach
             }
             if (connectorToken == null) return@forEach
+            onMoved(appId, connectorToken, normalized)
             try {
                 endpointSender.send(appId, connectorToken, topicUrlUp(normalized, topic))
             } catch (_: Exception) {
@@ -103,7 +105,8 @@ class SubscriptionSwitcher(
                     override fun send(appId: String, connectorToken: String, endpoint: String) {
                         Distributor(context).sendEndpoint(appId, connectorToken, endpoint)
                     }
-                }
+                },
+                onMoved = { appId, token, address -> ServerBindings.from(context).rememberAddress(appId, token, address) }
             )
         }
     }

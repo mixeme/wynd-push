@@ -65,8 +65,12 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
                 // Персональный сервер instance (Wynd передаёт push_server входа)
                 // важнее адреса доставщика по умолчанию: у каждого входа может
                 // быть свой push-сервер (многосерверность, 05.12.2026).
-                val bound = ServerBindings.from(context).forToken(connectorToken)
+                val bindings = ServerBindings.from(context)
                 val existingSubscription = repository.getSubscriptionByConnectorToken(connectorToken)
+                val bound = if (existingSubscription == null || existingSubscription.upAppId == appId) {
+                    bindings.attachInstance(appId, intent.getStringExtra("message"), connectorToken, existingSubscription?.baseUrl)
+                        ?: bindings.forToken(connectorToken)
+                } else null
                 if (existingSubscription != null) {
                     if (existingSubscription.upAppId == appId) {
                         // Сервер входа сменился, пока подписка уже существовала:
@@ -254,7 +258,10 @@ class BroadcastReceiver : android.content.BroadcastReceiver() {
                 // Remove subscription
                 Log.d(TAG, "Removing subscription ${existingSubscription.id} with connectorToken $connectorToken")
                 repository.removeSubscription(existingSubscription)
-                existingSubscription.upAppId?.let { appId -> distributor.sendUnregistered(appId, connectorToken) }
+                existingSubscription.upAppId?.let { appId ->
+                    ServerBindings.from(context).forgetInstanceToken(appId, connectorToken)
+                    distributor.sendUnregistered(appId, connectorToken)
+                }
 
                 // Refresh (and maybe stop) foreground service
                 SubscriberServiceManager.refresh(context)

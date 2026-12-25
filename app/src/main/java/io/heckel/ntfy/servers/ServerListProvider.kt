@@ -52,7 +52,17 @@ class ServerListProvider : ContentProvider() {
         val current = context ?: return null
         val token = extras?.getString(EXTRA_INSTANCE).orEmpty()
         val address = extras?.getString(EXTRA_ADDRESS).orEmpty()
-        val result = ServerBindings.from(current).bindResult(token, address)
+        val bindings = ServerBindings.from(current)
+        val caller = callingPackage
+        if (caller != null && ServerBindings.isWyndInstance(caller, token)) {
+            val result = bindings.bindInstance(caller, token, address)
+            return Bundle().apply {
+                putBoolean(RESULT_BOUND, result != null)
+                putBoolean(RESULT_CHANGED, result?.changed == true)
+                putBoolean(ServerListContract.RESULT_MAPPED, result?.mapped == true)
+            }
+        }
+        val result = bindings.bindResult(token, address)
         return Bundle().apply {
             putBoolean(RESULT_BOUND, result != null)
             putBoolean(RESULT_CHANGED, result?.changed == true)

@@ -119,4 +119,31 @@ class ServerBindingsTest {
         )
         assertEquals("https://push.example.net", bindings.forToken("token-1"))
     }
+
+    @Test
+    fun mapsActualConnectorTokensAndKeepsExistingManualAddresses() {
+        val bindings = ServerBindings(MemoryStore())
+        val first = "a".repeat(64)
+        val second = "b".repeat(64)
+        val app = "mixeme.wynd"
+        val declared = "https://push.example.net"
+        val other = "https://other.example.net"
+        assertEquals(ServerBindings.InstanceBindResult(false, false), bindings.bindInstance(app, first, declared))
+        assertEquals(ServerBindings.InstanceBindResult(false, false), bindings.bindInstance(app, second, other))
+        assertEquals(other, bindings.attachInstance(app, "Wynd:$first", "actual-uuid-a", other))
+        assertEquals(other, bindings.attachInstance(app, "Wynd:$second", "actual-uuid-b", null))
+        assertEquals("actual-uuid-a", bindings.connectorToken(app, first))
+        assertEquals("actual-uuid-b", bindings.connectorToken(app, second))
+        assertNull(bindings.connectorToken("mixeme.wynd.debug", first))
+        assertEquals(ServerBindings.InstanceBindResult(false, true), bindings.bindInstance(app, first, declared))
+        bindings.rememberAddress(app, "actual-uuid-a", declared)
+        assertEquals(declared, bindings.attachInstance(app, "Wynd:$first", "actual-uuid-a", declared))
+        assertEquals(other, bindings.attachInstance(app, "Wynd:$second", "actual-uuid-b", other))
+        assertEquals(ServerBindings.InstanceBindResult(true, true), bindings.bindInstance(app, first, other))
+        assertEquals(other, bindings.attachInstance(app, "Wynd:$first", "actual-uuid-a", declared))
+        bindings.forgetInstanceToken(app, "actual-uuid-a")
+        assertNull(bindings.connectorToken(app, first))
+        assertEquals("actual-uuid-b", bindings.connectorToken(app, second))
+    }
+
 }

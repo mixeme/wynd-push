@@ -114,7 +114,14 @@ class ServerSwitcher(
             return ServerSwitcher(
                 subscriptions = object : SubscriptionStore {
                     override suspend fun list(): List<Subscription> = repository.getSubscriptions()
-                    override suspend fun update(subscription: Subscription) = repository.updateSubscription(subscription)
+                    override suspend fun update(subscription: Subscription) {
+                        repository.updateSubscription(subscription)
+                        val appId = subscription.upAppId
+                        val token = subscription.upConnectorToken
+                        if (appId != null && token != null) {
+                            ServerBindings.from(context).rememberAddress(appId, token, subscription.baseUrl)
+                        }
+                    }
                 },
                 knownServers = KnownServers.from(context),
                 endpointSender = object : EndpointSender {

@@ -149,7 +149,7 @@ class ServerConfirmActivity : AppCompatActivity() {
                 knownServers.ensure(address)
             } else if (caller != null) {
                 val result = switchKnownOrFallback(address, instanceExtra, caller)
-                if (!result.invalid && result.failed == 0) {
+                if (!result.invalid && result.failed == 0 && result.updated > 0) {
                     knownServers.activate(address)
                 }
             } else {
@@ -235,7 +235,10 @@ class ServerConfirmActivity : AppCompatActivity() {
         address: String,
         instanceExtra: String?,
         caller: String?
-    ): SubscriptionSwitcher.Result = appSwitcher.switch(address, selectSwitchPredicate(instanceExtra, caller))
+    ): SubscriptionSwitcher.Result {
+        val token = ServerBindings.from(this).connectorToken(caller, instanceExtra) ?: instanceExtra
+        return appSwitcher.switch(address, selectSwitchPredicate(token, caller))
+    }
 }
 
 /**
@@ -247,6 +250,6 @@ fun selectSwitchPredicate(
     instanceExtra: String?,
     caller: String?
 ): (io.heckel.ntfy.db.Subscription) -> Boolean = when {
-    instanceExtra != null && instanceExtra.isNotBlank() -> { s -> s.upConnectorToken == instanceExtra }
+    instanceExtra != null && instanceExtra.isNotBlank() -> { s -> s.upAppId == caller && s.upConnectorToken == instanceExtra }
     else -> { s -> s.upAppId == caller }
 }
