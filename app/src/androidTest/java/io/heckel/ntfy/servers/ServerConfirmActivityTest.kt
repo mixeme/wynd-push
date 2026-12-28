@@ -15,6 +15,9 @@ import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
 import io.heckel.ntfy.R
 import io.heckel.ntfy.db.Repository
 import org.junit.Assert.assertEquals
@@ -169,9 +172,30 @@ class ServerConfirmActivityTest {
 
         // Без реферера вызывающий неизвестен, и активный адрес уже стоит:
         // экран предлагает только закрыть, ничего не переключая.
-        val scenario = ActivityScenario.launchActivityForResult<ServerConfirmActivity>(
-            intent(ServerListContract.ACTION_ACTIVATE)
+        // На реальном Android `Activity.getCallingPackage()` заполнен при любом
+        // старте из чужого процесса (в том числе ActivityScenario), поэтому ветку
+        // «нет вызывающего» проверяем стартом из shell (`am start`), где система
+        // передаёт null вместо вызывающего пакета и нет EXTRA_REFERRER.
+        val shell = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val targetPackage = context.packageName
+        val fd = shell.executeShellCommand(
+            "am start -n $targetPackage/io.heckel.ntfy.servers.ServerConfirmActivity " +
+                "-a ${ServerListContract.ACTION_ACTIVATE} " +
+                "--es ${ServerListContract.EXTRA_ADDRESS} $normalized"
         )
+        fd.close()
+
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        waitUntil("Экран подтверждения не открылся") {
+            var found = false
+            instrumentation.runOnMainSync {
+                found = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED)
+                    .any { it is ServerConfirmActivity }
+            }
+            found
+        }
+
         onView(withId(R.id.server_confirm_heading)).check(
             matches(withText(R.string.server_confirm_activate_heading))
         )
@@ -182,7 +206,15 @@ class ServerConfirmActivityTest {
             matches(withText(R.string.server_confirm_close))
         )
         onView(withId(R.id.server_confirm_action)).perform(click())
-        waitDestroyed(scenario)
+        waitUntil("Экран не закрылся после нажатия «Закрыть»") {
+            var open = true
+            instrumentation.runOnMainSync {
+                open = ActivityLifecycleMonitorRegistry.getInstance()
+                    .getActivitiesInStage(Stage.RESUMED)
+                    .any { it is ServerConfirmActivity }
+            }
+            !open
+        }
         assertEquals(normalized, servers().active())
     }
 }

@@ -188,6 +188,57 @@ class ServerSwitcherTest {
     }
 
     @Test
+    fun partialFailureThenRetryCompletesRemainingSubscriptions() = runBlocking {
+        val known = KnownServers(MemoryKnownStore())
+        known.ensure("old.example.net")
+        known.activate("old.example.net")
+        val failing = mutableSetOf(2L)
+        val store = MemorySubscriptionStore(
+            mutableListOf(
+                subscription(1, "https://old.example.net", "upone", "com.example.one", "token1"),
+                subscription(2, "https://old.example.net", "uptwo", "com.example.two", "token2"),
+                subscription(3, "https://old.example.net", "manual1", null, null)
+            ),
+            failIds = failing
+        )
+        val sender = RecordingSender()
+        var changed = 0
+        val switcher = ServerSwitcher(
+            subscriptions = store,
+            knownServers = known,
+            endpointSender = sender,
+            onSubscriptionsChanged = { changed++ }
+        )
+
+        val first = switcher.activate("https://new.example.net")
+
+        assertEquals(ServerSwitcher.Error.PARTIAL, first.error)
+        assertEquals("https://old.example.net", first.active)
+        assertEquals(1, first.updated)
+        assertEquals(1, first.failed)
+        assertEquals(0, changed)
+        assertEquals("https://new.example.net", store.items[0].baseUrl)
+        assertEquals("https://old.example.net", store.items[1].baseUrl)
+        assertEquals("https://old.example.net", store.items[2].baseUrl)
+        assertEquals(1, sender.sent.size)
+
+        failing.clear()
+        val retry = switcher.activate("https://new.example.net")
+
+        assertNull(retry.error)
+        assertEquals("https://new.example.net", retry.active)
+        assertEquals(1, retry.updated)
+        assertEquals(0, retry.failed)
+        assertEquals(1, changed)
+        assertEquals("https://new.example.net", store.items[0].baseUrl)
+        assertEquals("https://new.example.net", store.items[1].baseUrl)
+        assertEquals("https://old.example.net", store.items[2].baseUrl)
+        assertEquals(2, sender.sent.size)
+        assertEquals(setOf("token1", "token2"), sender.sent.map { it.connectorToken }.toSet())
+        assertNull(store.items[0].lastNotificationId)
+    }
+
+    @Test
     fun switchesServerWithNoSubscriptions() = runBlocking {
         val known = KnownServers(MemoryKnownStore())
         val switcher = ServerSwitcher(
